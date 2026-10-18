@@ -9,164 +9,108 @@
     --fest: #000000;
     --fluessig: #0047d6;
     --gas: #e00000;
+    --ueberkritisch: #8e2fb8;
     --unbekannt: #9a9a9a;
     --rand: #555;
     --dauer: .75s;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-    background: #fafafa;
-    color: #222;
-  }
+  body { margin: 0; font-family: "Segoe UI", Arial, Helvetica, sans-serif; background: #fafafa; color: #222; }
   header { padding: 16px 20px 4px; }
   h1 { margin: 0 0 4px; font-size: 22px; font-weight: 600; }
   .sub { margin: 0; color: #666; font-size: 13px; }
 
-  .steuerung {
-    position: sticky; top: 0; z-index: 20;
-    background: #fafafa;
-    padding: 10px 20px 12px;
-    border-bottom: 1px solid #ddd;
-  }
-  .temp-zeile { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .temp-anzeige {
-    font-size: 30px; font-weight: 700; min-width: 150px;
-    font-variant-numeric: tabular-nums;
-  }
-  .temp-anzeige small { font-size: 14px; font-weight: 400; color: #777; margin-left: 6px; }
-  #regler { flex: 1 1 400px; min-width: 260px; accent-color: #c0392b; height: 28px; cursor: pointer; }
+  .steuerung { position: sticky; top: 0; z-index: 20; background: #fafafa; padding: 10px 20px 12px; border-bottom: 1px solid #ddd; }
+  .regler-zeile { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .regler-zeile + .regler-zeile { margin-top: 6px; }
+  .anzeige { font-size: 26px; font-weight: 700; min-width: 190px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .anzeige small { font-size: 13px; font-weight: 400; color: #777; margin-left: 6px; }
+  .anzeige.druck { font-size: 20px; }
+  input[type=range] { flex: 1 1 400px; min-width: 260px; height: 26px; cursor: pointer; }
+  #regler { accent-color: #c0392b; }
+  #druckregler { accent-color: #2c6fbb; }
   .feineinstellung { display: flex; align-items: center; gap: 4px; }
-  .feineinstellung input {
-    width: 90px; font-size: 15px; padding: 4px 6px; text-align: right;
-    border: 1px solid #bbb; border-radius: 4px;
-  }
-  button {
-    font: inherit; font-size: 13px; padding: 4px 9px; cursor: pointer;
-    border: 1px solid #bbb; border-radius: 4px; background: #fff;
-  }
+  .feineinstellung input { width: 90px; font-size: 15px; padding: 4px 6px; text-align: right; border: 1px solid #bbb; border-radius: 4px; }
+  button { font: inherit; font-size: 13px; padding: 4px 9px; cursor: pointer; border: 1px solid #bbb; border-radius: 4px; background: #fff; }
   button:hover { background: #f0f0f0; }
   .zeile2 { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; font-size: 13px; color: #555; }
+  .zeile2 .trenner { width: 14px; }
   .zeile3 { display: flex; gap: 24px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
   .zaehler { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
   .zaehler b { font-variant-numeric: tabular-nums; }
-
-  .ansicht { display: inline-flex; border: 1px solid #999; border-radius: 6px; overflow: hidden; }
-  .ansicht button {
-    border: 0; border-radius: 0; border-right: 1px solid #ccc; padding: 6px 12px; font-size: 13px;
-  }
+  .ansicht { display: inline-flex; border: 1px solid #999; border-radius: 6px; overflow: hidden; flex-wrap: wrap; }
+  .ansicht button { border: 0; border-radius: 0; border-right: 1px solid #ccc; padding: 6px 12px; font-size: 13px; }
   .ansicht button:last-child { border-right: 0; }
   .ansicht button[aria-pressed="true"] { background: #333; color: #fff; }
   .ansicht-label { font-size: 13px; color: #555; margin-right: 6px; }
 
   main { padding: 14px 20px 30px; overflow-x: auto; }
-  .buehne {
-    position: relative;
-    margin: 0 auto;
-    transition: height var(--dauer) ease;
-  }
+  .buehne { position: relative; margin: 0 auto; transition: height var(--dauer) ease; }
   .buehne > * { position: absolute; left: 0; top: 0; }
 
-  .gruppe, .periode {
-    font-size: 11px; color: #666; display: flex; align-items: center; justify-content: center;
-    transition: opacity .4s;
-  }
+  .gruppe, .periode { font-size: 11px; color: #666; display: flex; align-items: center; justify-content: center; transition: opacity .4s; }
   .modus-titel { font-size: 13px; color: #444; transition: opacity .4s; white-space: nowrap; }
 
   .zelle {
-    border: 1px solid var(--rand);
-    padding: 2px 3px;
+    border: 1px solid var(--rand); padding: 2px 3px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    cursor: default; user-select: none;
-    transition: transform var(--dauer) cubic-bezier(.65,0,.35,1),
-                width var(--dauer) cubic-bezier(.65,0,.35,1),
-                height var(--dauer) cubic-bezier(.65,0,.35,1),
-                opacity .4s;
-    overflow: hidden;
+    cursor: pointer; user-select: none; overflow: hidden;
+    transition: transform var(--dauer) cubic-bezier(.65,0,.35,1), width var(--dauer) cubic-bezier(.65,0,.35,1),
+                height var(--dauer) cubic-bezier(.65,0,.35,1), opacity .4s;
   }
   .zelle .z { position: absolute; top: 2px; left: 4px; font-size: 10px; color: #333; }
   .zelle .sym { font-size: var(--sym, 24px); font-weight: 700; line-height: 1; transition: color .25s; }
-  .zelle .name, .zelle .wert {
-    font-size: var(--klein, 9px); color: #333; margin-top: 3px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
-  }
+  .zelle .name, .zelle .wert { font-size: var(--klein, 9px); color: #333; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .zelle .wert { display: none; font-variant-numeric: tabular-nums; }
   .zelle:hover { outline: 2px solid #222; z-index: 5; }
-  .zelle.platzhalter { border-style: dashed; font-size: 11px; color: #444; }
-  .zelle .huelle { display: flex; flex-direction: column; align-items: center; transition: transform .5s; }
+  .zelle.platzhalter { border-style: dashed; font-size: 11px; color: #444; cursor: default; }
+  .zelle .huelle { display: flex; flex-direction: column; align-items: center; }
   .zelle.wechsel .huelle { animation: puls .5s; }
   @keyframes puls { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
 
-  /* Sortierte Raster-Ansicht */
   .buehne.sortiert .zelle .name { display: none; }
   .buehne.sortiert .zelle .wert { display: block; }
 
-  /* Temperaturleiter */
-  .buehne.leiter .zelle { flex-direction: row; padding: 0 4px; justify-content: flex-start; border-width: 1px; }
+  .buehne.leiter .zelle { flex-direction: row; padding: 0 4px; justify-content: flex-start; }
   .buehne.leiter .zelle .z { position: static; font-size: 9px; width: 22px; text-align: right; margin-right: 5px; color: #555; }
   .buehne.leiter .zelle .sym { font-size: 12px; }
   .buehne.leiter .zelle .name, .buehne.leiter .zelle .wert { display: none; }
   .buehne.leiter .zelle .huelle { flex-direction: row; }
 
-  .balken {
-    height: 10px; border-radius: 2px; opacity: 0; pointer-events: none;
-    transition: opacity .5s;
-  }
-  .balken.geschaetzt { background-blend-mode: normal; }
-  .balken.geschaetzt::after {
-    content: ""; position: absolute; inset: 0; border-radius: 2px;
-    background: repeating-linear-gradient(45deg, rgba(255,255,255,.55) 0 3px, transparent 3px 7px);
-  }
-  .balken.teilweise::before {
-    content: attr(data-text); position: absolute; left: calc(var(--ab) + 6px); top: 0;
-    font-size: 9px; line-height: 10px; color: #777; white-space: nowrap;
-  }
-  .balken.leer {
-    background: #ececec; font-size: 9px; color: #888; line-height: 10px; padding-left: 6px;
-  }
+  .balken { height: 10px; border-radius: 2px; opacity: 0; pointer-events: none; transition: opacity .5s; }
+  .balken.geschaetzt::after { content: ""; position: absolute; inset: 0; border-radius: 2px;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,.55) 0 3px, transparent 3px 7px); }
   .achse, .gitter, .temp-linie, .leiter-flaeche { opacity: 0; pointer-events: none; transition: opacity .5s; }
   .buehne.leiter .balken, .buehne.leiter .achse, .buehne.leiter .gitter, .buehne.leiter .temp-linie { opacity: 1; }
   .buehne.leiter .leiter-flaeche { pointer-events: auto; cursor: ew-resize; }
   .achse { font-size: 10px; color: #555; transform: translateX(-50%); white-space: nowrap; }
   .gitter { width: 1px; background: #e2e2e2; }
   .gitter.null { background: #bbb; }
-  .temp-linie { width: 2px; background: #c0392b; z-index: 4; transition: opacity .5s; }
-  .temp-linie span {
-    position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
-    background: #c0392b; color: #fff; font-size: 11px; padding: 1px 5px; border-radius: 3px; white-space: nowrap;
-  }
+  .temp-linie { width: 2px; background: #c0392b; z-index: 4; }
+  .temp-linie span { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); background: #c0392b; color: #fff; font-size: 11px; padding: 1px 5px; border-radius: 3px; white-space: nowrap; }
 
-  /* Temperaturkarte */
   .karten-svg { opacity: 0; pointer-events: none; transition: opacity .5s; overflow: visible; }
   .buehne.karte .karten-svg { opacity: 1; pointer-events: auto; cursor: ew-resize; }
   .buehne.karte .zelle { flex-direction: row; padding: 0; border-radius: 3px; border-color: #777; }
   .buehne.karte .zelle .z, .buehne.karte .zelle .name, .buehne.karte .zelle .wert { display: none; }
   .buehne.karte .zelle .sym { font-size: 11px; }
-  .buehne.karte .zelle:hover { z-index: 6; }
+
+  .raum { opacity: 0; pointer-events: none; transition: opacity .5s; cursor: grab; }
+  .buehne.raum3d .raum { opacity: 1; pointer-events: auto; }
+  .raum.zieht { cursor: grabbing; }
 
   .s-fest { color: var(--fest); }
   .s-fluessig { color: var(--fluessig); }
   .s-gas { color: var(--gas); }
+  .s-ueberkritisch { color: var(--ueberkritisch); }
   .s-unbekannt { color: var(--unbekannt); }
 
-  /* Elementkategorien (Hintergrund) */
-  .k-a { background: #ffa75b; }
-  .k-e { background: #ffde9e; }
-  .k-t { background: #ffc0c0; }
-  .k-l { background: #ffbfff; }
-  .k-c { background: #ff99cc; }
-  .k-m { background: #cccccc; }
-  .k-h { background: #cccc99; }
-  .k-n { background: #a0ffa0; }
-  .k-g { background: #ffff99; }
-  .k-x { background: #c0ffff; }
-  .k-u { background: #e8e8e8; }
+  .k-a { background: #ffa75b; } .k-e { background: #ffde9e; } .k-t { background: #ffc0c0; }
+  .k-l { background: #ffbfff; } .k-c { background: #ff99cc; } .k-m { background: #cccccc; }
+  .k-h { background: #cccc99; } .k-n { background: #a0ffa0; } .k-g { background: #ffff99; }
+  .k-x { background: #c0ffff; } .k-u { background: #e8e8e8; }
 
-  .legende {
-    max-width: 1400px; min-width: 900px; margin: 18px auto 0;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 24px; font-size: 13px;
-  }
+  .legende { max-width: 1400px; min-width: 900px; margin: 18px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; font-size: 13px; }
   .legende h3 { font-size: 13px; margin: 0 0 6px; font-weight: 600; }
   .legende ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
   .legende li { display: flex; align-items: center; gap: 6px; }
@@ -175,47 +119,55 @@
   .hinweis { max-width: 1400px; min-width: 900px; margin: 14px auto 0; font-size: 12px; color: #666; line-height: 1.5; }
   .hinweis p { margin: 0 0 6px; }
 
-  #tooltip {
-    position: fixed; pointer-events: none; z-index: 30;
-    background: #fff; border: 1px solid #999; border-radius: 6px;
-    box-shadow: 0 4px 14px rgba(0,0,0,.15);
-    padding: 8px 10px; font-size: 13px; line-height: 1.45; display: none; min-width: 190px;
-  }
+  #tooltip { position: fixed; pointer-events: none; z-index: 60; background: #fff; border: 1px solid #999; border-radius: 6px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.15); padding: 8px 10px; font-size: 13px; line-height: 1.45; display: none; min-width: 210px; max-width: 340px; }
   #tooltip .titel { font-weight: 700; font-size: 14px; margin-bottom: 3px; }
+  #tooltip .klein { color: #666; font-size: 12px; }
+
+  /* Phasendiagramm */
+  .pd-hinter { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .pd-hinter[hidden] { display: none; }
+  .pd-fenster { background: #fff; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.3); padding: 16px 20px 14px; max-width: 820px; width: 100%; max-height: 100%; overflow: auto; position: relative; }
+  .pd-fenster h2 { margin: 0 0 2px; font-size: 18px; }
+  .pd-fenster .pd-sub { margin: 0 0 8px; font-size: 12px; color: #666; }
+  .pd-zu { position: absolute; top: 10px; right: 12px; font-size: 18px; line-height: 1; padding: 4px 9px; }
+  #pd-canvas { width: 100%; height: auto; display: block; cursor: crosshair; }
+  #pd-info { font-size: 13px; line-height: 1.5; margin-top: 8px; }
+  #pd-info .klein { font-size: 12px; color: #666; }
 </style>
 </head>
 <body>
 
 <header>
   <h1>Periodensystem der Elemente</h1>
-  <p class="sub">Aggregatzustand bei der eingestellten Temperatur und Normaldruck (1013 hPa) · Version 0.0.1</p>
+  <p class="sub">Aggregatzustand bei eingestellter Temperatur und eingestelltem Druck · Version 0.0.2</p>
 </header>
 
 <section class="steuerung">
-  <div class="temp-zeile">
-    <div class="temp-anzeige"><span id="anzeige">20</span> °C<small id="kelvin">(293 K)</small></div>
+  <div class="regler-zeile">
+    <div class="anzeige"><span id="anzeige">20</span> °C<small id="kelvin">(293 K)</small></div>
     <input id="regler" type="range" min="-273" max="6000" step="1" value="20" aria-label="Temperatur in Grad Celsius">
     <div class="feineinstellung">
-      <button data-schritt="-10" title="−10 °C">−10</button>
-      <button data-schritt="-1" title="−1 °C">−1</button>
+      <button data-schritt="-10">−10</button>
+      <button data-schritt="-1">−1</button>
       <input id="eingabe" type="number" min="-273" max="6000" step="1" value="20" aria-label="Temperatur eingeben">
-      <button data-schritt="1" title="+1 °C">+1</button>
-      <button data-schritt="10" title="+10 °C">+10</button>
+      <button data-schritt="1">+1</button>
+      <button data-schritt="10">+10</button>
     </div>
   </div>
+  <div class="regler-zeile">
+    <div class="anzeige druck"><span id="druckanzeige">101,325 kPa</span><small id="druckbar">(1,013 bar)</small></div>
+    <input id="druckregler" type="range" min="0" max="700" step="0.1" value="500.57" aria-label="Druck (logarithmisch)">
+  </div>
   <div class="zeile2">
-    Schnellwahl:
-    <button data-t="-273">−273 °C</button>
-    <button data-t="-200">−200 °C</button>
-    <button data-t="-50">−50 °C</button>
-    <button data-t="0">0 °C</button>
-    <button data-t="20">20 °C (Raumtemp.)</button>
-    <button data-t="100">100 °C</button>
-    <button data-t="500">500 °C</button>
-    <button data-t="1000">1000 °C</button>
-    <button data-t="2000">2000 °C</button>
-    <button data-t="4000">4000 °C</button>
-    <button data-t="6000">6000 °C</button>
+    Temperatur:
+    <button data-t="-273">−273 °C</button><button data-t="-200">−200 °C</button><button data-t="0">0 °C</button>
+    <button data-t="20">20 °C</button><button data-t="100">100 °C</button><button data-t="500">500 °C</button>
+    <button data-t="1000">1000 °C</button><button data-t="2000">2000 °C</button><button data-t="4000">4000 °C</button>
+    <span class="trenner"></span> Druck:
+    <button data-p="1">1 Pa (Vakuum)</button><button data-p="610">610 Pa (Mars)</button>
+    <button data-p="33700">33,7 kPa (Mount Everest)</button><button data-p="101325">101,3 kPa (Normaldruck)</button>
+    <button data-p="1000000">1 MPa (10 bar)</button><button data-p="10000000">10 MPa (100 bar)</button>
   </div>
   <div class="zeile3">
     <div>
@@ -226,12 +178,14 @@
         <button data-modus="sdp" aria-pressed="false">Nach Siedepunkt</button>
         <button data-modus="leiter" aria-pressed="false">Temperaturleiter</button>
         <button data-modus="karte" aria-pressed="false">Temperaturkarte</button>
+        <button data-modus="raum3d" aria-pressed="false">3D mit Druck</button>
       </span>
     </div>
     <div class="zaehler">
       <span class="s-fest">■ fest: <b id="n-fest">0</b></span>
       <span class="s-fluessig">■ flüssig: <b id="n-fluessig">0</b></span>
       <span class="s-gas">■ gasförmig: <b id="n-gas">0</b></span>
+      <span class="s-ueberkritisch">■ überkritisch: <b id="n-ueberkritisch">0</b></span>
       <span class="s-unbekannt">■ unbekannt: <b id="n-unbekannt">0</b></span>
     </div>
   </div>
@@ -247,6 +201,7 @@
         <li><span class="symbolprobe s-fest">X</span> fest</li>
         <li><span class="symbolprobe s-fluessig">X</span> flüssig</li>
         <li><span class="symbolprobe s-gas">X</span> gasförmig</li>
+        <li><span class="symbolprobe s-ueberkritisch">X</span> überkritisch</li>
         <li><span class="symbolprobe s-unbekannt">X</span> unbekannt</li>
       </ul>
     </div>
@@ -257,34 +212,43 @@
   </div>
 
   <div class="hinweis">
-    <p><b>Ansichten:</b> „Periodensystem“ zeigt die klassische Anordnung.
-    „Nach Schmelzpunkt“ und „Nach Siedepunkt“ ordnen die Elemente zeilenweise vom niedrigsten zum höchsten Wert;
-    beim Hochregeln läuft die Farbfront dann gleichmäßig durch das Raster. Unter jedem Symbol steht der jeweilige Wert.
-    Die „Temperaturleiter“ zeigt für jedes Element einen Balken: schwarz = fest, blau = flüssig, rot = gasförmig.
-    Die rote Linie ist die eingestellte Temperatur – man kann sie auch direkt in der Leiter anklicken oder ziehen.
-    Die Achse ist gestaucht (Wurzel der absoluten Temperatur), damit der Bereich unter 0 °C, in dem die Gase wechseln, nicht zusammengedrückt wird.
-    Gestreifte Balken sind geschätzte Werte.
-    Die „Temperaturkarte“ setzt jedes Element an den Punkt (Schmelzpunkt | Siedepunkt): Elemente mit ähnlichen Temperaturbereichen liegen nah beieinander.
-    Die eingestellte Temperatur teilt die Karte in drei Zonen – rechts der senkrechten Linie fest, unter der waagerechten gasförmig, dazwischen flüssig.
-    Je weiter ein Element über der gestrichelten Diagonale liegt, desto größer ist sein flüssiger Bereich. Wo Kästchen sich überlappen würden,
-    sind sie etwas verschoben; eine dünne Linie führt dann zum genauen Punkt. Klicken oder Ziehen in der Karte setzt die Temperatur.</p>
-    <p><b>Datenquelle:</b> Schmelz- und Siedepunkte bei Normaldruck (101,325 kPa) aus dem
-    <i>CRC Handbook of Chemistry and Physics</i>, übernommen von den Wikipedia-Datenseiten
-    „Melting points of the elements (data page)“ und „Boiling points of the elements (data page)“, abgeglichen am 18.10.2026.
-    Wo das CRC Handbook keinen Wert nennt, steht im Tooltip die verwendete Ersatzquelle (Lange's Handbook, WebElements).
-    Kohlenstoff und Arsen sublimieren bei Normaldruck (fest → gasförmig ohne flüssige Phase).
-    Helium wird bei Normaldruck selbst am absoluten Nullpunkt nicht fest.
-    Für Protactinium, Berkelium, Californium, Einsteinium und Astat ist kein verlässlicher Siedepunkt bekannt:
-    oberhalb des Schmelzpunkts werden sie grau. Geschätzte Werte sind im Tooltip mit „≈“ markiert.
-    Für Elemente ab Fermium (100) gibt es keine gemessenen Werte, sie bleiben grau.
-    Phosphor ist als weißer Phosphor, Schwefel als monokliner Schwefel, Kohlenstoff als Graphit angegeben.
-    Fahre mit der Maus über ein Element, um seine Schmelz- und Siedetemperatur zu sehen.</p>
+    <p><b>Bedienung:</b> Klicke auf ein Element, um sein Phasendiagramm (Druck gegen Temperatur) zu öffnen.
+    Der Druckregler arbeitet logarithmisch von 1 Pa bis 10 MPa (100 bar).</p>
+    <p><b>Ansichten:</b> „Periodensystem“ zeigt die klassische Anordnung. „Nach Schmelzpunkt“ und „Nach Siedepunkt“ ordnen die Elemente
+    zeilenweise vom niedrigsten zum höchsten Wert beim eingestellten Druck. Die „Temperaturleiter“ zeigt pro Element einen Balken
+    (schwarz fest, blau flüssig, rot gasförmig, violett überkritisch, grau unbekannt). Die „Temperaturkarte“ setzt jedes Element an den Punkt
+    (Ende des festen Zustands | Beginn des gasförmigen Zustands); die eingestellte Temperatur teilt die Karte in die Zonen fest, flüssig und gasförmig.
+    Sinkt der Druck, rutschen die Elemente auf die Diagonale: Sie sublimieren dann, statt zu schmelzen.
+    „3D mit Druck“ zeigt dieselbe Karte mit dem Druck als dritter Achse – jedes Element wird zu einer Linie; mit der Maus drehen, Doppelklick setzt die Ansicht zurück.
+    Die Temperaturachsen sind gestaucht (Wurzel der absoluten Temperatur).</p>
+    <p><b>Datenquellen:</b> Schmelz- und Siedepunkte bei Normaldruck, Dampfdruckkurven (1 Pa bis 100 kPa) und kritische Punkte aus dem
+    <i>CRC Handbook of Chemistry and Physics</i>, übernommen von den Wikipedia-Datenseiten „Melting points“, „Boiling points“, „Vapor pressures“ und
+    „Critical points of the elements (data page)“, abgeglichen am 18.10.2026. Abweichende Quellen sind im Tooltip genannt.</p>
+    <p><b>Modell:</b> Zwischen den Messpunkten wird die Dampfdruckkurve nach Clausius-Clapeyron interpoliert (ln p linear in 1/T).
+    Unterhalb des niedrigsten Messpunkts wird extrapoliert (im Tooltip als geschätzt markiert). Oberhalb von 1 bar ist die Siedekurve nur bis zum kritischen Punkt bekannt,
+    und nur für die 21 Elemente, für die er gemessen ist; sonst ist der Zustand oberhalb des Siedepunkts bei Normaldruck „unbekannt“.
+    Der Schmelzpunkt wird als druckunabhängig angenommen – bis 100 bar verschiebt er sich typischerweise um weniger als 1 °C.
+    Kohlenstoff und Arsen werden erst oberhalb ihres Tripelpunkts (10,3 MPa bzw. 3,7 MPa) flüssig.
+    Für Promethium und Actinium gibt es keine Dampfdruckmessungen; ihre Kurven sind aus dem Siedepunkt mit der Trouton-Regel geschätzt.
+    Für Elemente ab Fermium (100) gibt es keine Messwerte.</p>
   </div>
 </main>
 
 <div id="tooltip"></div>
 
+<div class="pd-hinter" id="pd-hinter" hidden>
+  <div class="pd-fenster" role="dialog" aria-modal="true" aria-labelledby="pd-titel">
+    <button class="pd-zu" id="pd-zu" aria-label="Schließen">×</button>
+    <h2 id="pd-titel"></h2>
+    <p class="pd-sub">Phasendiagramm: Druck (logarithmisch) gegen Temperatur. Klicken setzt Temperatur und Druck.
+    Punkte = Messwerte der Dampfdruckkurve (hohl = Schätzung), dazwischen interpoliert.</p>
+    <canvas id="pd-canvas" width="760" height="440"></canvas>
+    <div id="pd-info"></div>
+  </div>
+</div>
+
 <script>
+// Z | Symbol | Name | Kategorie | Schmelzpunkt °C | Siedepunkt °C (Normaldruck) | Besonderheiten (s, kein-fest, est-smp, est-sdp)
 const ROHDATEN = `
 1|H|Wasserstoff|n|-259.16|-252.88|
 2|He|Helium|x||-268.93|kein-fest
@@ -406,10 +370,131 @@ const ROHDATEN = `
 118|Og|Oganesson|u|||
 `;
 
-// Werte, die nicht aus dem CRC Handbook stammen
+// ---------- Druckdaten ----------
+// Dampfdruckkurven: Temperatur in °C, bei der der Dampfdruck 1 Pa | 10 Pa | 100 Pa | 1 kPa | 10 kPa | 100 kPa erreicht.
+// Quelle: CRC Handbook of Chemistry and Physics (über Wikipedia „Vapor pressures of the elements (data page)“).
+// Np, Am, Cm: nur 1 Pa und 10 Pa (CRC-Gleichungen, Spalte „use“). Letzte Spalte: 1 = Wert ist im CRC als Extrapolation/Schätzung markiert.
+const DAMPFDRUCK = `
+1|,,,,-258.6,-252.8|000000
+2|,,,,-270.6,-268.9|000000
+3|524.3,612.3,722.1,871.2,1064.3,1337.1|000000
+4|1189,1335,1518,1750,2054,2469|000000
+5|2075,2289,2549,2868,3272,3799|000000
+6|,2566,2775,3016,3299,3635|000000
+7|-236,-232,-226.8,-220.2,-211.1,-195.9|000000
+8|,,,-211.9,-200.5,-183.1|000000
+9|-235,-229.5,-222.9,-214.8,-204.3,-188.3|000000
+10|-261,-260,-258,-255,-252,-246.1|000000
+11|280.6,344.2,424.3,529,673,880.2|000000
+12|428,500,588,698,859,1088|000000
+13|1209,1359,1544,1781,2091,2517|000000
+14|1635,1829,2066,2363,2748,3264|000000
+15|6,34,69,115,180,276|000000
+16|102,135,176,235,318,444|000000
+17|-145,-133.7,-120.2,-103.6,-76.1,-34.2|000000
+18|,-226.4,-220.3,-212.4,-201.7,-186.0|000000
+19|200.2,256.5,328,424,559,756.2|000000
+20|591,683,798,954,1170,1482|000000
+21|1372,1531,1733,1993,2340,2828|001111
+22|1709,1898,2130,2419,2791,3285|001000
+23|1828,2016,2250,2541,2914,3406|000000
+24|1383,1534,1718,1950,2257,2669|000000
+25|955,1074,1220,1418,1682,2060|000000
+26|1455,1617,1818,2073,2406,2859|000000
+27|1517,1687,1892,2150,2482,2925|000000
+28|1510,1677,1881,2137,2468,2911|000000
+29|1236,1388,1577,1816,2131,2563|000000
+30|337,397,477,579,717,912|000001
+31|1037,1175,1347,1565,1852,2245|000000
+32|1371,1541,1750,2014,2360,2831|000000
+33|280,323,373,433,508,601|000000
+34|227,279,344,431,540,685|000000
+35|-87.7,-71.8,-52.7,-29.3,2.5,58.4|000000
+36|-214.0,-208.0,-199.4,-188.9,-174.6,-153.6|000000
+37|160.4,212.5,278.9,368,496.1,685.3|000000
+38|523,609,717,866,1072,1373|000000
+39|1610.1,1802.3,2047,2354,2763,3334|001111
+40|2366,2618,2924,3302,3780,4405|000000
+41|2669,2934,3251,3637,4120,4740|000000
+42|2469,2721,3039,3434,3939,4606|000000
+43|2454,2725,3051,3453,3961,4621|111111
+44|2315,2538,2814,3151,3572,4115|000000
+45|2015,2223,2476,2790,3132,3724|000000
+46|1448,1624,1844,2122,2480,2961|000000
+47|1010,1140,1302,1509,1782,2160|000000
+48|257,310,381,472,594,767|000000
+49|923,1052,1212,1417,1689,2067|000000
+50|1224,1384,1582,1834,2165,2620|000000
+51|534,603,738,946,1218,1585|000000
+52|,,502,615,768.8,992.4|001100
+53|-12.8,9.3,35.9,68.7,108,184.0|000000
+54|-190,-181,-170,-155.8,-136.6,-108.4|000000
+55|144.5,195.6,260.9,350.0,477.1,667.0|000000
+56|638,765,912,1115,1413,1897|000000
+57|1732,1935,2185,2499,2905,3453|111111
+58|1719,1921,2169,2481,2886,3432|000000
+59|1497.7,1699.4,1954,2298,2781,3506|001111
+60|1322.3,1501.2,1725.3,2023,2442,3063|000111
+62|728,833,967,1148,1402,1788|000111
+63|590,684,799,961,1179,1523|000000
+64|1563,1755,1994,2300,2703,3262|111111
+65|1516.1,1706.1,1928,2232,2640,3218|001111
+66|1105,1250,1431,1681,2031,2558|001111
+67|1159,1311,1502,1767,2137,2691|001111
+68|1231,1390,1612,1890,2279,2859|001111
+69|844,962,1108,1297,1548,1944|000011
+70|463,540,637,774,993,1192|000011
+71|1633,1829.8,2072.8,2380,2799,3390|000111
+72|2416,2681,3004,3406,3921,4603|000000
+73|3024,3324,3684,4122,4666,5361|000000
+74|3204,3500,3864,4306,4854,5550|000000
+75|3030,3341,3736,4227,4854,5681|000000
+76|2887,3150,3478,3875,4365,4983|000000
+77|2440,2684,2979,3341,3796,4386|000000
+78|2057,2277,2542,2870,3283,3821|010000
+79|1373,1541,1748,2008,2347,2805|000000
+80|42.0,76.6,120.0,175.6,250.3,355.9|000000
+81|609,704,824,979,1188,1485|000000
+82|705,815,956,1139,1387,1754|000000
+83|668,768,892,1052,1265,1562|000000
+84|,,,573,730.2,963.3|000100
+85|88,119,156,202,258,334|000000
+86|-163,-152,-139,-121.4,-97.6,-62.3|000000
+87|131,181,246,335,465,673|111111
+88|546,633,764,936,1173,1526|000000
+90|2360,2634,2975,3410,3986,4782|000000
+92|2052,2291,2586,2961,3454,4129|000000
+93|1920.85,2163.85,,,,|000000
+94|1483,1680,1925,2238,2653,3226|000000
+95|965.85,1082.85,,,,|000000
+96|1514.85,1708.85,,,,|000000
+`;
+const DAMPF_P = [1, 10, 100, 1e3, 1e4, 1e5];
+
+// Kritische Punkte: [Tc in °C, pc in Pa, geschätzt]. Quelle: CRC (Wikipedia „Critical points of the elements (data page)“);
+// Iod: pc aus Lange's Handbook. Li, Na, K, Rb: im CRC als Schätzung (in Klammern) angegeben.
+const KRITISCH = {
+  1: [-240.18, 1.293e6], 2: [-267.96, 0.227e6], 3: [2950, 67e6, 1], 7: [-146.94, 3.39e6],
+  8: [-118.56, 5.043e6], 9: [-129.02, 5.172e6], 10: [-228.7, 2.76e6], 11: [2300, 35e6, 1],
+  16: [1041, 20.7e6], 17: [143.8, 7.991e6], 18: [-122.28, 4.898e6], 19: [1950, 16e6, 1],
+  34: [1493, 27.2e6], 35: [315, 10.34e6], 36: [-63.74, 5.50e6], 37: [1820, 16e6, 1],
+  53: [546, 11.7e6], 54: [16.62, 5.841e6], 55: [1665, 9.4e6], 80: [1477, 172e6], 86: [104, 6.28e6]
+};
+// Tripelpunkte der Elemente, die bei Normaldruck sublimieren (CRC): [T in °C, p in Pa]
+const TRIPEL_SUBL = { 6: [4489, 10.3e6], 33: [817, 3.70e6] };
+
+
+const KATEGORIEN = {
+  a: "Alkalimetalle", e: "Erdalkalimetalle", t: "Übergangsmetalle", l: "Lanthanoide",
+  c: "Actinoide", m: "Metalle", h: "Halbmetalle", n: "Nichtmetalle", g: "Halogene",
+  x: "Edelgase", u: "unbekannt"
+};
+const ZUSTAND_TEXT = { fest: "fest", fluessig: "flüssig", gas: "gasförmig", ueberkritisch: "überkritisch", unbekannt: "unbekannt" };
+const ZUSTAND_FARBE = { fest: "#1b1b1b", fluessig: "#2f6fe0", gas: "#e33b3b", ueberkritisch: "#8e2fb8", unbekannt: "#d6d6d6" };
 const QUELLE_ABWEICHEND = {
   16: "Schmelzpunkt: WebElements / Lange (CRC nennt nur die Werte der einzelnen Modifikationen)",
-  85: "Schmelzpunkt geschätzt; Siedepunkt nicht verlässlich bekannt",
+  53: "Kritischer Druck: Lange's Handbook",
+  85: "Schmelzpunkt geschätzt; Siedepunkt bei Normaldruck nicht verlässlich bekannt (Dampfdruckkurve bis 100 kPa: CRC, geschätzt)",
   87: "Siedepunkt: Schätzung nach Lavrukhina et al.",
   88: "Siedepunkt: WebElements / Lange",
   91: "Siedepunkt nicht bekannt",
@@ -418,14 +503,8 @@ const QUELLE_ABWEICHEND = {
   98: "Siedepunkt nicht bekannt",
   99: "Siedepunkt nicht bekannt"
 };
-
-const KATEGORIEN = {
-  a: "Alkalimetalle", e: "Erdalkalimetalle", t: "Übergangsmetalle", l: "Lanthanoide",
-  c: "Actinoide", m: "Metalle", h: "Halbmetalle", n: "Nichtmetalle", g: "Halogene",
-  x: "Edelgase", u: "unbekannt"
-};
-const ZUSTAND_TEXT = { fest: "fest", fluessig: "flüssig", gas: "gasförmig", unbekannt: "unbekannt" };
 const T_MIN = -273.15, T_MAX = 6000;
+const P_NORM = 101325, LP_MIN = 0, LP_MAX = 7;
 
 const elemente = ROHDATEN.trim().split("\n").map(zeile => {
   const [z, sym, name, kat, smp, sdp, besonders] = zeile.split("|");
@@ -438,25 +517,122 @@ const elemente = ROHDATEN.trim().split("\n").map(zeile => {
 });
 const hat = (el, flag) => el.flags.includes(flag);
 
-function zustand(el, t) {
-  if (el.sdp === null && el.smp === null) return "unbekannt";
-  if (el.sdp === null) return t < el.smp ? "fest" : "unbekannt";
-  if (hat(el, "s")) return t < el.sdp ? "fest" : "gas";
-  if (hat(el, "kein-fest")) return t < el.sdp ? "fluessig" : "gas";
-  if (t < el.smp) return "fest";
-  if (t < el.sdp) return "fluessig";
-  return "gas";
+// ---------- Physik: Dampfdruckkurve und Zustand bei (T, p) ----------
+const dampf = {};
+DAMPFDRUCK.trim().split("\n").forEach(zeile => {
+  const [z, werte, est] = zeile.split("|");
+  dampf[+z] = werte.split(",").map((w, i) => w === "" ? null : { p: DAMPF_P[i], T: +w, est: est[i] === "1" });
+});
+
+function baueKurve(el) {
+  let pkt = [];
+  const d = dampf[el.z];
+  if (d) d.forEach((q, i) => {
+    if (!q) return;
+    if (i === 5 && el.sdp !== null) return;  // 100 kPa wird durch den Normalsiedepunkt ersetzt
+    pkt.push({ ...q, quelle: "dampf" });
+  });
+  if (el.sdp !== null) pkt.push({ p: P_NORM, T: el.sdp, est: hat(el, "est-sdp"), quelle: "sdp" });
+  if (!d && el.sdp !== null) {
+    // keine Dampfdruckmessung: Schätzung über die Trouton-Regel (ΔH_v ≈ 10,5·R·T_b)
+    const tb = el.sdp - T_MIN, k = 10.5 * tb;
+    for (const p of [1, 10, 100, 1e3, 1e4]) {
+      pkt.push({ p, T: 1 / (1 / tb - Math.log(p / P_NORM) / k) + T_MIN, est: true, quelle: "trouton" });
+    }
+  }
+  const kr = KRITISCH[el.z];
+  if (kr) pkt.push({ p: kr[1], T: kr[0], est: !!kr[2], quelle: "krit" });
+  pkt.sort((a, b) => a.p - b.p);
+  const sauber = [];
+  for (const q of pkt) if (!sauber.length || q.T > sauber[sauber.length - 1].T) sauber.push(q);
+  return sauber.map(q => ({ ...q, lp: Math.log10(q.p), inv: 1 / (q.T - T_MIN) }));
+}
+elemente.forEach(el => { el.kurve = baueKurve(el); el.krit = KRITISCH[el.z] || null; el.tripelSubl = TRIPEL_SUBL[el.z] || null; });
+
+function runde(T) { return Math.abs(T) >= 100 ? Math.round(T) : Math.round(T * 10) / 10; }
+
+// Siede- bzw. Sublimationstemperatur beim Druck p.
+// Ergebnis: {T, est} | {untergrenze} (nur bekannt: liegt über diesem Wert) | null
+function siedeT(el, p) {
+  const k = el.kurve;
+  if (!k.length) return null;
+  const lp = Math.log10(p);
+  for (const q of k) if (Math.abs(q.lp - lp) < 1e-9) return { T: q.T, est: q.est };
+  if (lp > k[k.length - 1].lp) return { untergrenze: k[k.length - 1].T };
+  if (k.length === 1) return null;
+  let a, b, est = false;
+  if (lp < k[0].lp) { a = k[0]; b = k[1]; est = true; }
+  else { for (let i = 0; i < k.length - 1; i++) if (lp >= k[i].lp && lp <= k[i + 1].lp) { a = k[i]; b = k[i + 1]; break; } }
+  const inv = a.inv + (b.inv - a.inv) * (lp - a.lp) / (b.lp - a.lp);
+  return { T: runde(1 / inv + T_MIN), est: est || a.est || b.est };
 }
 
-// Temperatur, ab der das Element nicht mehr fest ist
-function schmelzSchluessel(el) {
-  if (hat(el, "kein-fest")) return T_MIN;
-  if (hat(el, "s")) return el.sdp;
-  return el.smp === null ? Infinity : el.smp;
+function kondensiert(el, T, p) {
+  if (hat(el, "s")) {
+    const tp = el.tripelSubl;
+    return (tp && p >= tp[1] && T >= tp[0]) ? "fluessig" : "fest";
+  }
+  if (hat(el, "kein-fest")) return "fluessig";
+  if (el.smp === null) return "unbekannt";
+  return T < el.smp ? "fest" : "fluessig";
 }
-function siedeSchluessel(el) { return el.sdp === null ? Infinity : el.sdp; }
 
-// Position im Periodensystem: [Zeile, Spalte]
+function zustand(el, T, p) {
+  if (el.krit && p > el.krit[1]) return T > el.krit[0] ? "ueberkritisch" : kondensiert(el, T, p);
+  const v = siedeT(el, p);
+  let kond;
+  if (v && v.T !== undefined) kond = T < v.T;
+  else if (v && v.untergrenze !== undefined) kond = T < v.untergrenze ? true : null;
+  else kond = (el.smp !== null && T < el.smp && p >= P_NORM) ? true : null;
+  if (kond === null) return "unbekannt";
+  return kond ? kondensiert(el, T, p) : "gas";
+}
+
+// Übergangstemperaturen beim Druck p: t1 = Ende des festen Zustands, t2 = Beginn des gasförmigen Zustands
+function uebergaenge(el, p) {
+  const r = { t1: null, t2: null, est1: hat(el, "est-smp"), est2: false, subl: false, ueberkritisch: false };
+  const festEnde = () => hat(el, "kein-fest") ? T_MIN : el.smp;
+  if (el.krit && p > el.krit[1]) { r.t1 = festEnde(); r.ueberkritisch = true; return r; }
+  const v = siedeT(el, p);
+  if (v && v.T !== undefined) {
+    r.est2 = v.est;
+    if (hat(el, "s")) {
+      const tp = el.tripelSubl;
+      if (tp && p >= tp[1] && v.T > tp[0]) { r.t1 = tp[0]; r.t2 = v.T; }
+      else { r.t1 = r.t2 = v.T; r.subl = true; r.est1 = v.est; }
+    } else if (hat(el, "kein-fest")) { r.t1 = T_MIN; r.t2 = v.T; }
+    else if (el.smp !== null && v.T <= el.smp) { r.t1 = r.t2 = v.T; r.subl = true; r.est1 = v.est; }
+    else { r.t1 = el.smp; r.t2 = v.T; }
+    return r;
+  }
+  if (el.smp !== null && (p >= P_NORM || (v && v.untergrenze > el.smp))) r.t1 = el.smp;
+  return r;
+}
+
+// Tripelpunkt (Schnitt der Dampfdruckkurve mit dem Schmelzpunkt), berechnet
+function tripelpunkt(el) {
+  if (el.tripelSubl) return { T: el.tripelSubl[0], p: el.tripelSubl[1], gemessen: true };
+  if (el.smp === null || hat(el, "kein-fest") || !el.kurve.length) return null;
+  let lo = -8, hi = el.kurve[el.kurve.length - 1].lp;
+  const f = lp => { const v = siedeT(el, Math.pow(10, lp)); return v && v.T !== undefined ? v.T - el.smp : null; };
+  if (f(lo) === null || f(hi) === null || f(lo) > 0 || f(hi) < 0) return null;
+  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; }
+  return { T: el.smp, p: Math.pow(10, (lo + hi) / 2), gemessen: false };
+}
+
+// ---------- Formatierung ----------
+function gradText(wert, geschaetzt) {
+  return `${geschaetzt ? "≈ " : ""}${wert.toLocaleString("de-DE", { maximumFractionDigits: 2 })} °C`;
+}
+function druckText(p) {
+  const f = (x, s) => x.toLocaleString("de-DE", { maximumSignificantDigits: s });
+  if (p < 1000) return f(p, 3) + " Pa";
+  if (p < 1e6) return (Math.abs(p - P_NORM) < 1 ? "101,325" : f(p / 1000, 3)) + " kPa";
+  return f(p / 1e6, 3) + " MPa";
+}
+function barText(p) { return (p / 1e5).toLocaleString("de-DE", { maximumSignificantDigits: 4 }) + " bar"; }
+
+// ---------- Position im Periodensystem ----------
 function psePosition(z) {
   if (z === 1) return [1, 1];
   if (z === 2) return [1, 18];
@@ -472,15 +648,13 @@ function psePosition(z) {
   return [7, z - 100];
 }
 
-// Gestauchte Temperaturachse: Wurzel der absoluten Temperatur
 const skala = t => Math.sqrt(Math.max(0, t - T_MIN)) / Math.sqrt(T_MAX - T_MIN);
 const skalaInvers = f => Math.pow(Math.min(1, Math.max(0, f)) * Math.sqrt(T_MAX - T_MIN), 2) + T_MIN;
 
-function gradText(wert, geschaetzt) {
-  return `${geschaetzt ? "≈ " : ""}${wert.toLocaleString("de-DE")} °C`;
-}
+// ---------- Zustand der Seite ----------
+let temperatur = 20, druck = P_NORM, modus = "pse";
 
-// ---------- Elemente der Bühne anlegen ----------
+// ---------- Elemente der Bühne ----------
 const buehne = document.getElementById("buehne");
 function neu(klasse, html) {
   const d = document.createElement("div");
@@ -489,7 +663,6 @@ function neu(klasse, html) {
   buehne.appendChild(d);
   return d;
 }
-
 const gruppenLabels = [], periodenLabels = [];
 for (let g = 1; g <= 18; g++) gruppenLabels.push(neu("gruppe", g));
 for (let p = 1; p <= 7; p++) periodenLabels.push(neu("periode", p));
@@ -498,39 +671,20 @@ const platzhalter = [
   { d: neu("zelle platzhalter k-l", "57–71"), zeile: 6 },
   { d: neu("zelle platzhalter k-c", "89–103"), zeile: 7 }
 ];
-
-// Leiter: Gitter, Achse, Fläche zum Klicken, Temperaturlinie
 const ticks = [-273, -200, -100, 0, 100, 250, 500, 1000, 1500, 2000, 3000, 4000, 5000, 6000];
-const gitter = ticks.map(t => { const d = neu("gitter" + (t === 0 ? " null" : "")); d._t = t; return d; });
-const achse = ticks.map(t => { const d = neu("achse", t.toLocaleString("de-DE") + " °C"); d._t = t; return d; });
+const gitter = ticks.map(t => neu("gitter" + (t === 0 ? " null" : "")));
+const achse = ticks.map(t => neu("achse", t.toLocaleString("de-DE") + " °C"));
 const leiterFlaeche = neu("leiter-flaeche");
 const tempLinie = neu("temp-linie", "<span></span>");
 const kartenSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 kartenSvg.setAttribute("class", "karten-svg");
 buehne.prepend(kartenSvg);
-let kartenCache = null, kartenGeometrie = null;
+const raum = document.createElement("canvas");
+raum.className = "raum";
+buehne.prepend(raum);
 
 const eintraege = elemente.map(el => {
-  // Balken
   const balken = neu("balken");
-  if (el.sdp === null && el.smp === null) {
-    balken.classList.add("leer");
-    balken.textContent = "keine Messwerte";
-  } else if (el.sdp === null) {
-    const a = skala(el.smp) * 100;
-    balken.style.background =
-      `linear-gradient(to right, #1b1b1b 0 ${a}%, #d6d6d6 ${a}% 100%)`;
-    balken.classList.add("teilweise");
-    balken.dataset.text = "Siedepunkt unbekannt";
-    balken.style.setProperty("--ab", a + "%");
-  } else {
-    const a = hat(el, "kein-fest") ? 0 : skala(hat(el, "s") ? el.sdp : el.smp) * 100;
-    const b = skala(el.sdp) * 100;
-    balken.style.background =
-      `linear-gradient(to right, #1b1b1b 0 ${a}%, #2f6fe0 ${a}% ${b}%, #e33b3b ${b}% 100%)`;
-  }
-  if (hat(el, "est-smp") || hat(el, "est-sdp")) balken.classList.add("geschaetzt");
-  // Kästchen
   const zelle = neu("zelle k-" + el.kat,
     `<span class="z">${el.z}</span><span class="huelle"><span class="sym">${el.sym}</span>` +
     `<span class="name">${el.name}</span><span class="wert"></span></span>`);
@@ -538,7 +692,6 @@ const eintraege = elemente.map(el => {
   return { el, zelle, balken, symbol: zelle.querySelector(".sym"), wert: zelle.querySelector(".wert"), zustand: null };
 });
 
-// Legende Kategorien
 const katListe = document.getElementById("kategorien");
 for (const [k, name] of Object.entries(KATEGORIEN)) {
   const li = document.createElement("li");
@@ -547,8 +700,7 @@ for (const [k, name] of Object.entries(KATEGORIEN)) {
 }
 
 // ---------- Layout ----------
-let modus = "pse";
-let leiterGeometrie = null;
+let leiterGeometrie = null, kartenGeometrie = null, kartenCache = null, raumGeometrie = null;
 
 function setze(d, x, y, w, h, sichtbar = true) {
   d.style.transform = `translate(${x}px, ${y}px)`;
@@ -557,28 +709,35 @@ function setze(d, x, y, w, h, sichtbar = true) {
   d.style.opacity = sichtbar ? 1 : 0;
   d.style.pointerEvents = sichtbar ? "" : "none";
 }
-
+const unendlich = v => v === null ? Infinity : v;
 function sortiert(schluessel) {
   return [...eintraege].sort((p, q) => {
-    const a = [].concat(schluessel(p.el)), b = [].concat(schluessel(q.el));
-    for (let i = 0; i < a.length; i++) {
-      if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1;
-    }
+    const a = [].concat(schluessel(p)), b = [].concat(schluessel(q));
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1;
     return p.el.z - q.el.z;
   });
+}
+
+function balkenFarben(el) {
+  const N = 220, teile = [];
+  for (let i = 0; i < N; i++) {
+    const z = zustand(el, skalaInvers((i + 0.5) / N), druck);
+    if (teile.length && teile[teile.length - 1].z === z) teile[teile.length - 1].b = (i + 1) / N;
+    else teile.push({ z, a: i / N, b: (i + 1) / N });
+  }
+  return "linear-gradient(to right, " +
+    teile.map(t => `${ZUSTAND_FARBE[t.z]} ${(t.a * 100).toFixed(2)}% ${(t.b * 100).toFixed(2)}%`).join(", ") + ")";
 }
 
 function layout() {
   const main = document.getElementById("main");
   const W = Math.max(900, Math.min(1400, main.clientWidth - 40));
   buehne.style.width = W + "px";
-  buehne.className = "buehne " + ({ leiter: "leiter", pse: "pse", karte: "karte" }[modus] || "sortiert");
+  buehne.className = "buehne " + ({ leiter: "leiter", pse: "pse", karte: "karte", raum3d: "raum3d" }[modus] || "sortiert");
+  for (const e of eintraege) e.ue = uebergaenge(e.el, druck);
 
   const labelW = 26, kopfH = 24, luecke = 2;
-  const spalteB = (W - labelW) / 18;
-  const zelleB = spalteB - luecke;
-  const zelleH = zelleB * 1.05;
-  const zeileH = zelleH + luecke;
+  const spalteB = (W - labelW) / 18, zelleB = spalteB - luecke, zelleH = zelleB * 1.05, zeileH = zelleH + luecke;
   buehne.style.setProperty("--sym", Math.round(zelleB * 0.36) + "px");
   buehne.style.setProperty("--klein", Math.max(7, Math.round(zelleB * 0.135)) + "px");
 
@@ -587,7 +746,6 @@ function layout() {
   periodenLabels.forEach((d, i) => setze(d, 0, kopfH + i * zeileH, labelW - 4, zelleH, pse));
   platzhalter.forEach(p => setze(p.d, labelW + 2 * spalteB, kopfH + (p.zeile - 1) * zeileH, zelleB, zelleH, pse));
 
-  const leiterSichtbar = modus === "leiter";
   if (pse) {
     for (const e of eintraege) {
       const [zeile, spalte] = psePosition(e.el.z);
@@ -597,32 +755,37 @@ function layout() {
     buehne.style.height = (kopfH + 9 * zeileH + 16) + "px";
     setze(modusTitel, 0, 0, undefined, undefined, false);
   } else if (modus === "smp" || modus === "sdp") {
-    const schluessel = modus === "smp" ? schmelzSchluessel : siedeSchluessel;
-    sortiert(schluessel).forEach((e, i) => {
+    const smp = modus === "smp";
+    sortiert(e => [unendlich(smp ? e.ue.t1 : e.ue.t2), unendlich(smp ? e.ue.t2 : e.ue.t1)]).forEach((e, i) => {
       setze(e.zelle, labelW + (i % 18) * spalteB, kopfH + Math.floor(i / 18) * zeileH, zelleB, zelleH);
-      const el = e.el, v = schluessel(el);
+      const u = e.ue, el = e.el;
       let text;
-      if (v === Infinity) text = "unbekannt";
-      else if (modus === "smp" && hat(el, "kein-fest")) text = "nie fest";
-      else if (hat(el, "s")) text = gradText(v, false) + " subl.";
-      else text = gradText(v, hat(el, modus === "smp" ? "est-smp" : "est-sdp"));
+      if (smp) {
+        if (u.t1 === null) text = "unbekannt";
+        else if (hat(el, "kein-fest")) text = "nie fest";
+        else if (u.subl) text = gradText(u.t1, u.est1) + " subl.";
+        else text = gradText(u.t1, u.est1);
+      } else {
+        if (u.t2 === null) text = u.ueberkritisch ? "überkritisch" : "unbekannt";
+        else text = gradText(u.t2, u.est2) + (u.subl ? " subl." : "");
+      }
       e.wert.textContent = text;
     });
-    modusTitel.textContent = modus === "smp"
-      ? "Sortiert nach Schmelzpunkt – niedrigster oben links, höchster unten rechts (zeilenweise lesen)"
-      : "Sortiert nach Siedepunkt – niedrigster oben links, höchster unten rechts (zeilenweise lesen)";
+    modusTitel.textContent = (smp ? "Sortiert nach Schmelz- bzw. Sublimationstemperatur" : "Sortiert nach Siede- bzw. Sublimationstemperatur") +
+      ` bei ${druckText(druck)} – niedrigster oben links, höchster unten rechts`;
     setze(modusTitel, labelW, 2);
     buehne.style.height = (kopfH + Math.ceil(eintraege.length / 18) * zeileH) + "px";
   } else if (modus === "leiter") {
-    // Temperaturleiter
     const zH = 17, kH = 15, bH = 10, achseH = 58;
     const x0 = 72, x1 = W - 34, breite = x1 - x0;
     leiterGeometrie = { x0, breite, achseH };
-    const reihen = sortiert(el => [schmelzSchluessel(el), siedeSchluessel(el)]);
+    const reihen = sortiert(e => [unendlich(e.ue.t1), unendlich(e.ue.t2)]);
     reihen.forEach((e, i) => {
       const y = achseH + i * zH;
       setze(e.zelle, 0, y, x0 - 8, kH);
       setze(e.balken, x0, y + (kH - bH) / 2, breite, bH);
+      e.balken.style.background = balkenFarben(e.el);
+      e.balken.classList.toggle("geschaetzt", !!(e.ue.est1 || e.ue.est2));
     });
     const hoehe = achseH + reihen.length * zH;
     ticks.forEach((t, i) => {
@@ -632,141 +795,128 @@ function layout() {
     });
     setze(leiterFlaeche, x0, achseH - 30, breite, hoehe - achseH + 30);
     buehne.style.height = (hoehe + 8) + "px";
-    modusTitel.textContent = "Temperaturleiter – Elemente sortiert nach Schmelzpunkt (in die Leiter klicken oder ziehen, um die Temperatur zu ändern)";
+    modusTitel.textContent = `Temperaturleiter bei ${druckText(druck)} – sortiert nach dem Ende des festen Zustands (klicken oder ziehen setzt die Temperatur)`;
     setze(modusTitel, 0, 0);
+  } else if (modus === "karte") {
+    layoutKarte(W);
   } else {
-    // Temperaturkarte: x = Schmelzpunkt, y = Siedepunkt
-    const l = 74, r = 24, titelH = 26, streifenH = 30;
-    const plotB = W - l - r;
-    const plotH = Math.round(Math.min(plotB * 0.62, 700));
-    const y0 = titelH + streifenH + 14;
-    const lw = 28, lh = 17;
-    const px = t => l + skala(t) * plotB;
-    const py = t => y0 + plotH - skala(t) * plotH;
-    const streifenY = titelH + streifenH / 2;
-
-    const marken = [], ohneDaten = [];
-    for (const e of eintraege) {
-      const el = e.el;
-      const mx = hat(el, "kein-fest") ? T_MIN : hat(el, "s") ? el.sdp : el.smp;
-      if (el.sdp !== null) marken.push({ e, ax: px(mx), ay: py(el.sdp), festY: false });
-      else if (el.smp !== null) marken.push({ e, ax: px(el.smp), ay: streifenY, festY: true });
-      else ohneDaten.push(e);
-    }
-    // Beschriftungen entzerren: überlappende Kästchen auseinanderschieben, Feder zurück zum Punkt
-    if (!kartenCache || kartenCache.W !== W) {
-      const p = marken.map(m => ({ x: m.ax, y: m.ay }));
-      for (let it = 0; it < 400; it++) {
-        for (let i = 0; i < p.length; i++) {
-          for (let j = i + 1; j < p.length; j++) {
-            if (marken[i].festY !== marken[j].festY) continue;
-            const dx = p[i].x - p[j].x, dy = p[i].y - p[j].y;
-            const ox = lw + 2 - Math.abs(dx), oy = lh + 2 - Math.abs(dy);
-            if (ox > 0 && oy > 0) {
-              const nurX = marken[i].festY;
-              if (nurX || ox < oy) {
-                const s = (dx === 0 ? (i < j ? -1 : 1) : Math.sign(dx)) * ox / 2;
-                p[i].x += s; p[j].x -= s;
-              } else {
-                const s = (dy === 0 ? (i < j ? -1 : 1) : Math.sign(dy)) * oy / 2;
-                p[i].y += s; p[j].y -= s;
-              }
-            }
-          }
-        }
-        for (let i = 0; i < p.length; i++) {
-          p[i].x += (marken[i].ax - p[i].x) * 0.03;
-          if (!marken[i].festY) p[i].y += (marken[i].ay - p[i].y) * 0.03;
-          else p[i].y = marken[i].ay;
-          p[i].x = Math.max(l + lw / 2, Math.min(l + plotB - lw / 2, p[i].x));
-          if (!marken[i].festY) p[i].y = Math.max(y0 + lh / 2, Math.min(y0 + plotH - lh / 2, p[i].y));
-        }
-      }
-      kartenCache = { W, p };
-    }
-    const pos = kartenCache.p;
-    marken.forEach((m, i) => setze(m.e.zelle, pos[i].x - lw / 2, pos[i].y - lh / 2, lw, lh));
-
-    const untenY = y0 + plotH + 46;
-    ohneDaten.forEach((e, i) => setze(e.zelle, l + 120 + i * (lw + 3), untenY, lw, lh));
-    buehne.style.height = (untenY + lh + 12) + "px";
-
-    // SVG: Achsen, Zonen, Diagonale, Verbindungslinien, Punkte
-    const svgW = W, svgH = untenY + lh + 12;
-    kartenSvg.setAttribute("width", svgW); kartenSvg.setAttribute("height", svgH);
-    kartenSvg.setAttribute("viewBox", `0 0 ${svgW} ${svgH}`);
-    let h = "";
-    h += `<rect id="z-fest" fill="rgba(0,0,0,.07)"/><rect id="z-fl" fill="rgba(47,111,224,.11)"/><rect id="z-gas" fill="rgba(227,59,59,.11)"/>`;
-    h += `<polygon points="${l},${y0 + plotH} ${l + plotB},${y0 + plotH} ${l + plotB},${y0}" fill="url(#schraffur)"/>`;
-    h += `<defs><pattern id="schraffur" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#e4e4e4" stroke-width="2"/></pattern></defs>`;
-    for (const t of ticks) {
-      const x = px(t), y = py(t);
-      h += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0 + plotH}" stroke="${t === 0 ? "#bbb" : "#e6e6e6"}"/>`;
-      h += `<line x1="${l}" y1="${y}" x2="${l + plotB}" y2="${y}" stroke="${t === 0 ? "#bbb" : "#e6e6e6"}"/>`;
-      h += `<text x="${x}" y="${y0 + plotH + 14}" font-size="10" fill="#555" text-anchor="middle">${t.toLocaleString("de-DE")}</text>`;
-      h += `<text x="${l - 6}" y="${y + 3}" font-size="10" fill="#555" text-anchor="end">${t.toLocaleString("de-DE")}</text>`;
-    }
-    h += `<rect x="${l}" y="${y0}" width="${plotB}" height="${plotH}" fill="none" stroke="#999"/>`;
-    h += `<text x="${l + plotB / 2}" y="${y0 + plotH + 32}" font-size="12" fill="#333" text-anchor="middle">Schmelzpunkt in °C →</text>`;
-    h += `<text transform="translate(${16},${y0 + plotH / 2}) rotate(-90)" font-size="12" fill="#333" text-anchor="middle">Siedepunkt in °C →</text>`;
-    const winkel = -Math.atan2(plotH, plotB) * 180 / Math.PI;
-    const dx0 = l + plotB * 0.62, dy0 = y0 + plotH * 0.38;
-    h += `<line x1="${l}" y1="${y0 + plotH}" x2="${l + plotB}" y2="${y0}" stroke="#888" stroke-dasharray="5 4"/>`;
-    h += `<text transform="translate(${dx0},${dy0 + 14}) rotate(${winkel})" font-size="11" fill="#666" text-anchor="middle">Diagonale: kein flüssiger Bereich (Sublimation) – je weiter darüber, desto größer der flüssige Bereich</text>`;
-    h += `<rect x="${l}" y="${titelH}" width="${plotB}" height="${streifenH}" fill="#f1f1f1" stroke="#ddd"/>`;
-    h += `<text x="${l - 6}" y="${titelH + streifenH / 2 + 3}" font-size="10" fill="#777" text-anchor="end">Sdp. unbek.</text>`;
-    h += `<text x="${l}" y="${untenY + 12}" font-size="11" fill="#777">Keine Messwerte:</text>`;
-    marken.forEach((m, i) => {
-      const d = Math.hypot(pos[i].x - m.ax, pos[i].y - m.ay);
-      if (d > 6) h += `<line x1="${m.ax}" y1="${m.ay}" x2="${pos[i].x}" y2="${pos[i].y}" stroke="#999" stroke-width="0.8"/>`;
-    });
-    marken.forEach(m => { h += `<circle data-z="${m.e.el.z}" cx="${m.ax}" cy="${m.ay}" r="2.6"/>`; });
-    h += `<line id="t-v" stroke="#c0392b" stroke-width="2"/><line id="t-h" stroke="#c0392b" stroke-width="2"/>`;
-    h += `<text id="l-fest" font-size="13" font-weight="700" fill="#222">fest</text>`;
-    h += `<text id="l-fl" font-size="13" font-weight="700" fill="#0047d6">flüssig</text>`;
-    h += `<text id="l-gas" font-size="13" font-weight="700" fill="#e00000">gasförmig</text>`;
-    h += `<g id="t-marke"><rect rx="3" height="16" fill="#c0392b"/><text font-size="11" fill="#fff" text-anchor="middle"></text></g>`;
-    kartenSvg.innerHTML = h;
-    kartenGeometrie = { l, y0, plotB, plotH, px, py };
-
-    modusTitel.textContent = "Temperaturkarte – jedes Element steht an der Stelle (Schmelzpunkt | Siedepunkt); Elemente mit ähnlichen Temperaturbereichen liegen nah beieinander";
-    setze(modusTitel, 0, 0);
+    layoutRaum(W);
   }
-  for (const e of eintraege) if (!leiterSichtbar) e.balken.style.opacity = "";
-  if (!leiterSichtbar) {
+  if (modus === "raum3d") for (const e of eintraege) { e.zelle.style.opacity = 0; e.zelle.style.pointerEvents = "none"; }
+  if (modus !== "leiter") {
+    for (const e of eintraege) e.balken.style.opacity = "";
     [...gitter, ...achse, leiterFlaeche, tempLinie].forEach(d => d.style.opacity = "");
   }
   aktualisiereLinie();
+}
+
+function layoutKarte(W) {
+  const l = 74, r = 24, titelH = 26, streifenH = 30;
+  const plotB = W - l - r, plotH = Math.round(Math.min(plotB * 0.62, 700));
+  const y0 = titelH + streifenH + 14, lw = 28, lh = 17;
+  const px = t => l + skala(t) * plotB, py = t => y0 + plotH - skala(t) * plotH;
+  const streifenY = titelH + streifenH / 2;
+  const marken = [], ohneDaten = [];
+  for (const e of eintraege) {
+    const u = e.ue;
+    if (u.t1 !== null && u.t2 !== null) marken.push({ e, ax: px(u.t1), ay: py(u.t2), festY: false });
+    else if (u.t1 !== null) marken.push({ e, ax: px(u.t1), ay: streifenY, festY: true });
+    else ohneDaten.push(e);
+  }
+  const schluessel = W + "|" + druck;
+  if (!kartenCache || kartenCache.schluessel !== schluessel) {
+    const p = marken.map(m => ({ x: m.ax, y: m.ay }));
+    for (let it = 0; it < 300; it++) {
+      for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) {
+        if (marken[i].festY !== marken[j].festY) continue;
+        const dx = p[i].x - p[j].x, dy = p[i].y - p[j].y;
+        const ox = lw + 2 - Math.abs(dx), oy = lh + 2 - Math.abs(dy);
+        if (ox > 0 && oy > 0) {
+          if (marken[i].festY || ox < oy) { const s = (dx === 0 ? -1 : Math.sign(dx)) * ox / 2; p[i].x += s; p[j].x -= s; }
+          else { const s = (dy === 0 ? -1 : Math.sign(dy)) * oy / 2; p[i].y += s; p[j].y -= s; }
+        }
+      }
+      for (let i = 0; i < p.length; i++) {
+        p[i].x += (marken[i].ax - p[i].x) * 0.03;
+        p[i].y = marken[i].festY ? marken[i].ay : p[i].y + (marken[i].ay - p[i].y) * 0.03;
+        p[i].x = Math.max(l + lw / 2, Math.min(l + plotB - lw / 2, p[i].x));
+        if (!marken[i].festY) p[i].y = Math.max(y0 + lh / 2, Math.min(y0 + plotH - lh / 2, p[i].y));
+      }
+    }
+    kartenCache = { schluessel, p };
+  }
+  const pos = kartenCache.p;
+  marken.forEach((m, i) => setze(m.e.zelle, pos[i].x - lw / 2, pos[i].y - lh / 2, lw, lh));
+  const untenY = y0 + plotH + 46;
+  ohneDaten.forEach((e, i) => setze(e.zelle, l + 120 + (i % 30) * (lw + 3), untenY + Math.floor(i / 30) * (lh + 3), lw, lh));
+  const svgH = untenY + (Math.ceil(ohneDaten.length / 30) || 1) * (lh + 3) + 12;
+  buehne.style.height = svgH + "px";
+
+  kartenSvg.setAttribute("width", W); kartenSvg.setAttribute("height", svgH);
+  kartenSvg.setAttribute("viewBox", `0 0 ${W} ${svgH}`);
+  let h = `<defs><pattern id="schraffur" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#e4e4e4" stroke-width="2"/></pattern></defs>`;
+  h += `<rect id="z-fest" fill="rgba(0,0,0,.07)"/><rect id="z-fl" fill="rgba(47,111,224,.11)"/><rect id="z-gas" fill="rgba(227,59,59,.11)"/>`;
+  h += `<polygon points="${l},${y0 + plotH} ${l + plotB},${y0 + plotH} ${l + plotB},${y0}" fill="url(#schraffur)"/>`;
+  for (const t of ticks) {
+    const x = px(t), y = py(t), farbe = t === 0 ? "#bbb" : "#e6e6e6";
+    h += `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0 + plotH}" stroke="${farbe}"/><line x1="${l}" y1="${y}" x2="${l + plotB}" y2="${y}" stroke="${farbe}"/>`;
+    h += `<text x="${x}" y="${y0 + plotH + 14}" font-size="10" fill="#555" text-anchor="middle">${t.toLocaleString("de-DE")}</text>`;
+    h += `<text x="${l - 6}" y="${y + 3}" font-size="10" fill="#555" text-anchor="end">${t.toLocaleString("de-DE")}</text>`;
+  }
+  h += `<rect x="${l}" y="${y0}" width="${plotB}" height="${plotH}" fill="none" stroke="#999"/>`;
+  h += `<text x="${l + plotB / 2}" y="${y0 + plotH + 32}" font-size="12" fill="#333" text-anchor="middle">Ende des festen Zustands (Schmelz- bzw. Sublimationstemperatur) in °C →</text>`;
+  h += `<text transform="translate(16,${y0 + plotH / 2}) rotate(-90)" font-size="12" fill="#333" text-anchor="middle">Siede- bzw. Sublimationstemperatur in °C →</text>`;
+  const winkel = -Math.atan2(plotH, plotB) * 180 / Math.PI;
+  h += `<line x1="${l}" y1="${y0 + plotH}" x2="${l + plotB}" y2="${y0}" stroke="#888" stroke-dasharray="5 4"/>`;
+  h += `<text transform="translate(${l + plotB * 0.62},${y0 + plotH * 0.38 + 14}) rotate(${winkel})" font-size="11" fill="#666" text-anchor="middle">Diagonale: kein flüssiger Bereich (Sublimation) – je weiter darüber, desto größer der flüssige Bereich</text>`;
+  h += `<rect x="${l}" y="${titelH}" width="${plotB}" height="${streifenH}" fill="#f1f1f1" stroke="#ddd"/>`;
+  h += `<text x="${l - 6}" y="${titelH + streifenH / 2 + 3}" font-size="9.5" fill="#777" text-anchor="end">Sdp. unbek./</text>`;
+  h += `<text x="${l - 6}" y="${titelH + streifenH / 2 + 13}" font-size="9.5" fill="#777" text-anchor="end">überkritisch</text>`;
+  h += `<text x="${l}" y="${untenY + 12}" font-size="11" fill="#777">Keine Daten bei diesem Druck:</text>`;
+  marken.forEach((m, i) => {
+    if (Math.hypot(pos[i].x - m.ax, pos[i].y - m.ay) > 6)
+      h += `<line x1="${m.ax}" y1="${m.ay}" x2="${pos[i].x}" y2="${pos[i].y}" stroke="#999" stroke-width="0.8"/>`;
+  });
+  marken.forEach(m => { h += `<circle data-z="${m.e.el.z}" cx="${m.ax}" cy="${m.ay}" r="2.6"/>`; });
+  h += `<line id="t-v" stroke="#c0392b" stroke-width="2"/><line id="t-h" stroke="#c0392b" stroke-width="2"/>`;
+  h += `<text id="l-fest" font-size="13" font-weight="700" fill="#222">fest</text>`;
+  h += `<text id="l-fl" font-size="13" font-weight="700" fill="#0047d6">flüssig</text>`;
+  h += `<text id="l-gas" font-size="13" font-weight="700" fill="#e00000">gasförmig</text>`;
+  h += `<g id="t-marke"><rect rx="3" height="16" fill="#c0392b"/><text font-size="11" fill="#fff" text-anchor="middle"></text></g>`;
+  kartenSvg.innerHTML = h;
+  kartenGeometrie = { l, y0, plotB, plotH, px, py };
+  modusTitel.textContent = `Temperaturkarte bei ${druckText(druck)} – Elemente mit ähnlichen Temperaturbereichen liegen nah beieinander`;
+  setze(modusTitel, 0, 0);
 }
 
 function aktualisiereKarte() {
   if (modus !== "karte" || !kartenGeometrie) return;
   const { l, y0, plotB, plotH, px, py } = kartenGeometrie;
   const q = id => kartenSvg.querySelector("#" + id);
-  const x = px(temperatur), y = py(temperatur);
   const attr = (n, o) => { for (const k in o) n.setAttribute(k, o[k]); };
+  const x = px(temperatur), y = py(temperatur);
   attr(q("z-fest"), { x, y: y0, width: l + plotB - x, height: plotH });
   attr(q("z-fl"), { x: l, y: y0, width: x - l, height: y - y0 });
   attr(q("z-gas"), { x: l, y, width: x - l, height: y0 + plotH - y });
   attr(q("t-v"), { x1: x, y1: y0, x2: x, y2: y0 + plotH });
   attr(q("t-h"), { x1: l, y1: y, x2: l + plotB, y2: y });
-  const lf = q("l-fest"), ll = q("l-fl"), lg = q("l-gas");
-  attr(lf, { x: l + plotB - 8, y: y0 + plotH - 8, "text-anchor": "end", opacity: l + plotB - x > 50 ? 1 : 0 });
-  attr(ll, { x: l + 8, y: y0 + 18, opacity: y - y0 > 26 && x - l > 60 ? 1 : 0 });
-  attr(lg, { x: x - 8, y: y0 + plotH - 8, "text-anchor": "end", opacity: y0 + plotH - y > 22 && x - l > 90 ? 1 : 0 });
+  attr(q("l-fest"), { x: l + plotB - 8, y: y0 + plotH - 8, "text-anchor": "end", opacity: l + plotB - x > 50 ? 1 : 0 });
+  attr(q("l-fl"), { x: l + 8, y: y0 + 18, opacity: y - y0 > 26 && x - l > 60 ? 1 : 0 });
+  attr(q("l-gas"), { x: x - 8, y: y0 + plotH - 8, "text-anchor": "end", opacity: y0 + plotH - y > 22 && x - l > 90 ? 1 : 0 });
   const marke = q("t-marke"), txt = temperatur.toLocaleString("de-DE") + " °C", bw = txt.length * 6.5 + 10;
   marke.setAttribute("transform", `translate(${x},${y0 - 2})`);
   attr(marke.firstChild, { x: -bw / 2, y: -16, width: bw });
   attr(marke.lastChild, { x: 0, y: -4 });
   marke.lastChild.textContent = txt;
   for (const c of kartenSvg.querySelectorAll("circle[data-z]")) {
-    const z = zustand(elemente[c.dataset.z - 1], temperatur);
-    c.setAttribute("fill", { fest: "#111", fluessig: "#0047d6", gas: "#e00000", unbekannt: "#999" }[z]);
+    const z = zustand(elemente[c.dataset.z - 1], temperatur, druck);
+    c.setAttribute("fill", { fest: "#111", fluessig: "#0047d6", gas: "#e00000", ueberkritisch: "#8e2fb8", unbekannt: "#999" }[z]);
   }
 }
 
 function aktualisiereLinie() {
   aktualisiereKarte();
+  zeichneRaum();
   if (modus !== "leiter" || !leiterGeometrie) return;
   const { x0, breite, achseH } = leiterGeometrie;
   const hoehe = parseFloat(buehne.style.height) - 8 - achseH;
@@ -774,35 +924,165 @@ function aktualisiereLinie() {
   tempLinie.firstChild.textContent = temperatur.toLocaleString("de-DE") + " °C";
 }
 
-// ---------- Temperatur ----------
-const regler = document.getElementById("regler");
-const eingabe = document.getElementById("eingabe");
-const anzeige = document.getElementById("anzeige");
-const kelvin = document.getElementById("kelvin");
-let temperatur = 20;
+// ---------- 3D-Ansicht: x = Ende fest, y = Beginn gasförmig, z = Druck ----------
+const raumKurven = elemente.map(el => {
+  const pkt = [];
+  for (let i = 0; i <= 56; i++) {
+    const lp = LP_MIN + (LP_MAX - LP_MIN) * i / 56;
+    const u = uebergaenge(el, Math.pow(10, lp));
+    pkt.push(u.t1 !== null && u.t2 !== null ? [skala(u.t1), skala(u.t2), (lp - LP_MIN) / (LP_MAX - LP_MIN)] : null);
+  }
+  return pkt;
+});
+const KAT_LINIE = { a: "#d9701c", e: "#c79a2e", t: "#d96b6b", l: "#b45cb4", c: "#d1457f", m: "#7d7d7d", h: "#8f8f45", n: "#3fae3f", g: "#b5b51c", x: "#2aa7b8", u: "#aaa" };
+let drehung = { yaw: -0.45, pitch: 0.62 };
+let raumPunkte = [];
+
+function layoutRaum(W) {
+  const H = Math.round(Math.min(W * 0.62, 780));
+  const dpr = window.devicePixelRatio || 1;
+  raum.width = W * dpr; raum.height = H * dpr;
+  raum.style.width = W + "px"; raum.style.height = H + "px";
+  raum.style.transform = "translate(0px, 26px)";
+  raumGeometrie = { W, H, dpr };
+  buehne.style.height = (H + 30) + "px";
+  modusTitel.textContent = "3D: Temperaturkarte mit Druck als dritter Achse – jedes Element ist eine Linie; ziehen zum Drehen, Doppelklick setzt zurück, Klick auf einen Punkt öffnet das Phasendiagramm";
+  setze(modusTitel, 0, 0);
+}
+
+function projiziere(x, y, z) {
+  const { W, H } = raumGeometrie;
+  const X = x - 0.5, Y = y - 0.5, Z = z - 0.5;
+  const cy = Math.cos(drehung.yaw), sy = Math.sin(drehung.yaw), cp = Math.cos(drehung.pitch), sp = Math.sin(drehung.pitch);
+  const x1 = X * cy - Y * sy, y1 = X * sy + Y * cy;
+  const tiefe = y1 * cp + Z * sp, hoch = Z * cp - y1 * sp;
+  const f = 5 / (5 + tiefe);
+  const s = Math.min(W, H) * 0.56;
+  return [W / 2 + s * x1 * f, H / 2 + 20 - s * hoch * f, tiefe];
+}
+
+function zeichneRaum() {
+  if (modus !== "raum3d" || !raumGeometrie) return;
+  const { W, H, dpr } = raumGeometrie;
+  const c = raum.getContext("2d");
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, W, H);
+  const linie = (a, b, farbe, breite = 1, strich) => {
+    const p = projiziere(...a), q = projiziere(...b);
+    c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]);
+    c.strokeStyle = farbe; c.lineWidth = breite; c.setLineDash(strich || []); c.stroke(); c.setLineDash([]);
+  };
+  const text = (pos, t, farbe = "#555", groesse = 10, ausr = "center") => {
+    const p = projiziere(...pos);
+    c.fillStyle = farbe; c.font = `${groesse}px Segoe UI, Arial, sans-serif`; c.textAlign = ausr; c.fillText(t, p[0], p[1]);
+  };
+  // Boden-Gitter und Würfelkanten
+  for (const t of [-200, 0, 500, 1000, 2000, 4000]) {
+    const s = skala(t);
+    linie([s, 0, 0], [s, 1, 0], "#ececec"); linie([0, s, 0], [1, s, 0], "#ececec");
+  }
+  const kanten = [[[0,0,0],[1,0,0]],[[0,0,0],[0,1,0]],[[1,0,0],[1,1,0]],[[0,1,0],[1,1,0]],
+                  [[0,0,1],[1,0,1]],[[0,0,1],[0,1,1]],[[1,0,1],[1,1,1]],[[0,1,1],[1,1,1]],
+                  [[0,0,0],[0,0,1]],[[1,0,0],[1,0,1]],[[0,1,0],[0,1,1]],[[1,1,0],[1,1,1]]];
+  kanten.forEach(([a, b]) => linie(a, b, "#c8c8c8"));
+  linie([0, 0, 0], [1, 1, 0], "#bbb", 1, [4, 4]);
+  for (const t of [-273, 0, 500, 1000, 2000, 4000, 6000]) {
+    text([skala(t), -0.04, 0], t.toLocaleString("de-DE"), "#666", 10);
+    if (t !== -273) text([-0.04, skala(t), 0], t.toLocaleString("de-DE"), "#666", 10, "right");
+  }
+  for (let d = LP_MIN; d <= LP_MAX; d++) text([1.02, 0, (d - LP_MIN) / (LP_MAX - LP_MIN)], druckText(Math.pow(10, d)), "#2c6fbb", 10, "left");
+  text([0.5, -0.12, 0], "Ende fest (°C)", "#333", 12);
+  text([-0.13, 0.5, 0], "Beginn gasförmig (°C)", "#333", 12);
+  text([1.02, 0, 1.07], "Druck", "#2c6fbb", 12, "left");
+
+  // Linien der Elemente
+  raumKurven.forEach((pkt, i) => {
+    c.strokeStyle = KAT_LINIE[elemente[i].kat]; c.lineWidth = 1.3; c.globalAlpha = 0.75;
+    c.beginPath(); let offen = false;
+    for (const q of pkt) {
+      if (!q) { offen = false; continue; }
+      const p = projiziere(...q);
+      if (!offen) { c.moveTo(p[0], p[1]); offen = true; } else c.lineTo(p[0], p[1]);
+    }
+    c.stroke(); c.globalAlpha = 1;
+  });
+
+  // Ebene des eingestellten Drucks mit den Zonen
+  const zp = (Math.log10(druck) - LP_MIN) / (LP_MAX - LP_MIN), st = skala(temperatur);
+  const flaeche = (pts, farbe) => {
+    c.beginPath(); pts.forEach((q, i) => { const p = projiziere(...q); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); });
+    c.closePath(); c.fillStyle = farbe; c.fill();
+  };
+  flaeche([[st, 0, zp], [1, 0, zp], [1, 1, zp], [st, 1, zp]], "rgba(0,0,0,.07)");
+  flaeche([[0, st, zp], [st, st, zp], [st, 1, zp], [0, 1, zp]], "rgba(47,111,224,.12)");
+  flaeche([[0, 0, zp], [st, 0, zp], [st, st, zp], [0, st, zp]], "rgba(227,59,59,.12)");
+  [[[0,0,zp],[1,0,zp]],[[1,0,zp],[1,1,zp]],[[1,1,zp],[0,1,zp]],[[0,1,zp],[0,0,zp]]].forEach(([a, b]) => linie(a, b, "#2c6fbb", 1.2));
+  linie([st, 0, zp], [st, 1, zp], "#c0392b", 1.6);
+  linie([0, st, zp], [1, st, zp], "#c0392b", 1.6);
+  linie([0, 0, zp], [1, 1, zp], "#999", 1, [4, 4]);
+  text([1.02, 1, zp], druckText(druck), "#2c6fbb", 11, "left");
+
+  // Punkte beim eingestellten Druck
+  raumPunkte = [];
+  eintraege.forEach(e => {
+    const u = e.ue;
+    if (u.t1 === null || u.t2 === null) return;
+    const p = projiziere(skala(u.t1), skala(u.t2), zp);
+    raumPunkte.push({ el: e.el, x: p[0], y: p[1], tiefe: p[2], z: zustand(e.el, temperatur, druck) });
+  });
+  raumPunkte.sort((a, b) => b.tiefe - a.tiefe);
+  c.font = "bold 10px Segoe UI, Arial, sans-serif"; c.textAlign = "left";
+  for (const q of raumPunkte) {
+    c.beginPath(); c.arc(q.x, q.y, 3.6, 0, Math.PI * 2);
+    c.fillStyle = ZUSTAND_FARBE[q.z]; c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 1; c.stroke();
+    c.fillStyle = ZUSTAND_FARBE[q.z] === "#d6d6d6" ? "#888" : ZUSTAND_FARBE[q.z];
+    c.fillText(q.el.sym, q.x + 5, q.y - 3);
+  }
+}
+
+let raumZug = null;
+raum.addEventListener("pointerdown", ev => { raumZug = { x: ev.clientX, y: ev.clientY, yaw: drehung.yaw, pitch: drehung.pitch, bewegt: false }; raum.setPointerCapture(ev.pointerId); raum.classList.add("zieht"); });
+raum.addEventListener("pointermove", ev => {
+  if (raumZug) {
+    const dx = ev.clientX - raumZug.x, dy = ev.clientY - raumZug.y;
+    if (Math.abs(dx) + Math.abs(dy) > 3) raumZug.bewegt = true;
+    drehung.yaw = raumZug.yaw + dx * 0.008;
+    drehung.pitch = Math.max(-0.2, Math.min(1.45, raumZug.pitch + dy * 0.006));
+    zeichneRaum();
+    return;
+  }
+  const t = naechsterRaumPunkt(ev);
+  if (t) { mausX = ev.clientX; mausY = ev.clientY; aktivesElement = t.el; zeigeTooltip(t.el); raum.style.cursor = "pointer"; }
+  else { aktivesElement = null; tooltip.style.display = "none"; raum.style.cursor = ""; }
+});
+raum.addEventListener("pointerup", ev => {
+  raum.classList.remove("zieht");
+  if (raumZug && !raumZug.bewegt) { const t = naechsterRaumPunkt(ev); if (t) oeffnePhasendiagramm(t.el); }
+  raumZug = null;
+});
+raum.addEventListener("pointerleave", () => { if (!raumZug) { aktivesElement = null; tooltip.style.display = "none"; } });
+raum.addEventListener("dblclick", () => { drehung = { yaw: -0.45, pitch: 0.62 }; zeichneRaum(); });
+function naechsterRaumPunkt(ev) {
+  const r = raum.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  let best = null, d = 10;
+  for (const q of raumPunkte) { const dd = Math.hypot(q.x - x, q.y - y); if (dd < d) { d = dd; best = q; } }
+  return best;
+}
+
+// ---------- Temperatur und Druck ----------
+const regler = document.getElementById("regler"), eingabe = document.getElementById("eingabe");
+const anzeige = document.getElementById("anzeige"), kelvin = document.getElementById("kelvin");
+const druckregler = document.getElementById("druckregler");
 let ersteDarstellung = true;
 
-function setzeTemperatur(t) {
-  t = Math.round(Number(t));
-  if (Number.isNaN(t)) return;
-  t = Math.max(-273, Math.min(6000, t));
-  temperatur = t;
-  regler.value = t;
-  if (document.activeElement !== eingabe) eingabe.value = t;
-  anzeige.textContent = t.toLocaleString("de-DE");
-  kelvin.textContent = `(${Math.round(t + 273.15).toLocaleString("de-DE")} K)`;
-
-  const zaehler = { fest: 0, fluessig: 0, gas: 0, unbekannt: 0 };
+function aktualisiereZustaende() {
+  const zaehler = { fest: 0, fluessig: 0, gas: 0, ueberkritisch: 0, unbekannt: 0 };
   for (const e of eintraege) {
-    const z = zustand(e.el, t);
+    const z = zustand(e.el, temperatur, druck);
     zaehler[z]++;
     if (z !== e.zustand) {
       e.symbol.className = "sym s-" + z;
-      if (!ersteDarstellung) {
-        e.zelle.classList.remove("wechsel");
-        void e.zelle.offsetWidth;
-        e.zelle.classList.add("wechsel");
-      }
+      if (!ersteDarstellung) { e.zelle.classList.remove("wechsel"); void e.zelle.offsetWidth; e.zelle.classList.add("wechsel"); }
       e.zustand = z;
     }
   }
@@ -810,26 +1090,44 @@ function setzeTemperatur(t) {
   for (const k in zaehler) document.getElementById("n-" + k).textContent = zaehler[k];
   aktualisiereLinie();
   if (aktivesElement) zeigeTooltip(aktivesElement);
+  zeichnePhasendiagramm();
+}
+
+function setzeTemperatur(t) {
+  t = Math.round(Number(t));
+  if (Number.isNaN(t)) return;
+  temperatur = Math.max(-273, Math.min(6000, t));
+  regler.value = temperatur;
+  if (document.activeElement !== eingabe) eingabe.value = temperatur;
+  anzeige.textContent = temperatur.toLocaleString("de-DE");
+  kelvin.textContent = `(${Math.round(temperatur + 273.15).toLocaleString("de-DE")} K)`;
+  aktualisiereZustaende();
+}
+
+let layoutGeplant = false;
+function setzeDruck(p) {
+  p = Math.max(1, Math.min(1e7, p));
+  if (Math.abs(Math.log10(p) - Math.log10(P_NORM)) < 0.006) p = P_NORM;
+  druck = p;
+  druckregler.value = (Math.log10(p) * 100).toFixed(1);
+  document.getElementById("druckanzeige").textContent = druckText(p);
+  document.getElementById("druckbar").textContent = `(${barText(p)})`;
+  if (!layoutGeplant) { layoutGeplant = true; requestAnimationFrame(() => { layoutGeplant = false; layout(); aktualisiereZustaende(); }); }
 }
 
 regler.addEventListener("input", () => setzeTemperatur(regler.value));
 eingabe.addEventListener("input", () => { if (eingabe.value !== "" && eingabe.value !== "-") setzeTemperatur(eingabe.value); });
 eingabe.addEventListener("change", () => { setzeTemperatur(eingabe.value); eingabe.value = temperatur; });
-document.querySelectorAll("[data-schritt]").forEach(b =>
-  b.addEventListener("click", () => setzeTemperatur(temperatur + Number(b.dataset.schritt))));
-document.querySelectorAll("[data-t]").forEach(b =>
-  b.addEventListener("click", () => setzeTemperatur(Number(b.dataset.t))));
+druckregler.addEventListener("input", () => setzeDruck(Math.pow(10, druckregler.value / 100)));
+document.querySelectorAll("[data-schritt]").forEach(b => b.addEventListener("click", () => setzeTemperatur(temperatur + Number(b.dataset.schritt))));
+document.querySelectorAll("[data-t]").forEach(b => b.addEventListener("click", () => setzeTemperatur(Number(b.dataset.t))));
+document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => setzeDruck(Number(b.dataset.p))));
 
-// Temperatur direkt in der Leiter setzen (klicken oder ziehen)
 let ziehen = false;
-function ausLeiter(ev) {
-  const r = leiterFlaeche.getBoundingClientRect();
-  setzeTemperatur(skalaInvers((ev.clientX - r.left) / r.width));
-}
+function ausLeiter(ev) { const r = leiterFlaeche.getBoundingClientRect(); setzeTemperatur(skalaInvers((ev.clientX - r.left) / r.width)); }
 leiterFlaeche.addEventListener("pointerdown", ev => { ziehen = true; leiterFlaeche.setPointerCapture(ev.pointerId); ausLeiter(ev); });
 leiterFlaeche.addEventListener("pointermove", ev => { if (ziehen) ausLeiter(ev); });
 leiterFlaeche.addEventListener("pointerup", () => { ziehen = false; });
-
 function ausKarte(ev) {
   if (!kartenGeometrie) return;
   const r = kartenSvg.getBoundingClientRect();
@@ -840,7 +1138,6 @@ kartenSvg.addEventListener("pointerdown", ev => { kartenZiehen = true; kartenSvg
 kartenSvg.addEventListener("pointermove", ev => { if (kartenZiehen) ausKarte(ev); });
 kartenSvg.addEventListener("pointerup", () => { kartenZiehen = false; });
 
-// Ansicht umschalten
 document.querySelectorAll("[data-modus]").forEach(b => b.addEventListener("click", () => {
   modus = b.dataset.modus;
   document.querySelectorAll("[data-modus]").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
@@ -851,24 +1148,32 @@ window.addEventListener("resize", layout);
 
 // ---------- Tooltip ----------
 const tooltip = document.getElementById("tooltip");
-let aktivesElement = null;
-let mausX = 0, mausY = 0;
+let aktivesElement = null, mausX = 0, mausY = 0;
 
 function zeigeTooltip(el) {
-  let zeilen;
-  const smpText = el.smp === null ? "unbekannt" : gradText(el.smp, hat(el, "est-smp"));
-  const sdpText = el.sdp === null ? "unbekannt" : gradText(el.sdp, hat(el, "est-sdp"));
-  if (el.sdp === null && el.smp === null) zeilen = "Keine gemessenen Schmelz- und Siedepunkte bekannt.";
-  else if (hat(el, "s")) zeilen = `Sublimationspunkt: ${sdpText}<br><i>sublimiert bei Normaldruck</i>`;
-  else if (hat(el, "kein-fest")) zeilen = `Schmelzpunkt: wird bei Normaldruck nicht fest<br>Siedepunkt: ${sdpText}`;
-  else zeilen = `Schmelzpunkt: ${smpText}<br>Siedepunkt: ${sdpText}`;
-  if (QUELLE_ABWEICHEND[el.z]) zeilen += `<br><span style="color:#666;font-size:12px">${QUELLE_ABWEICHEND[el.z]}</span>`;
-  const z = zustand(el, temperatur);
+  const u = uebergaenge(el, druck), z = zustand(el, temperatur, druck);
+  let zeilen = "";
+  if (el.smp === null && el.sdp === null && !el.kurve.length) zeilen = "Keine gemessenen Schmelz- und Siedepunkte bekannt.";
+  else {
+    if (hat(el, "kein-fest")) zeilen += "Schmelzpunkt: wird bei diesen Drücken nicht fest<br>";
+    else if (hat(el, "s")) zeilen += `Sublimiert bei Normaldruck; Tripelpunkt ${gradText(el.tripelSubl[0])} bei ${druckText(el.tripelSubl[1])}<br>`;
+    else zeilen += `Schmelzpunkt: ${el.smp === null ? "unbekannt" : gradText(el.smp, hat(el, "est-smp"))}<br>`;
+    zeilen += `Siedepunkt bei Normaldruck: ${el.sdp === null ? "unbekannt" : gradText(el.sdp, hat(el, "est-sdp")) + (hat(el, "s") ? " (Sublimation)" : "")}<br>`;
+    if (druck !== P_NORM) {
+      if (u.ueberkritisch) zeilen += `Bei ${druckText(druck)}: oberhalb des kritischen Drucks – kein Sieden, ab ${gradText(el.krit[0])} überkritisch<br>`;
+      else if (u.t2 !== null) zeilen += `Bei ${druckText(druck)}: ${u.subl ? "sublimiert" : "siedet"} bei ${gradText(u.t2, u.est2)}<br>`;
+      else zeilen += `Bei ${druckText(druck)}: Siedetemperatur unbekannt<br>`;
+    }
+    const tp = tripelpunkt(el);
+    if (tp && !hat(el, "s")) zeilen += `<span class="klein">Tripelpunkt (berechnet): ${druckText(tp.p)}</span><br>`;
+    if (el.krit) zeilen += `<span class="klein">Kritischer Punkt: ${gradText(el.krit[0], !!el.krit[2])}, ${druckText(el.krit[1])}</span><br>`;
+  }
+  if (QUELLE_ABWEICHEND[el.z]) zeilen += `<span class="klein">${QUELLE_ABWEICHEND[el.z]}</span><br>`;
   tooltip.innerHTML =
-    `<div class="titel">${el.z} · ${el.name} (${el.sym})</div>` +
-    `<div>${KATEGORIEN[el.kat]}</div>` +
+    `<div class="titel">${el.z} · ${el.name} (${el.sym})</div><div>${KATEGORIEN[el.kat]}</div>` +
     `<div style="margin-top:4px">${zeilen}</div>` +
-    `<div style="margin-top:4px">Bei ${temperatur.toLocaleString("de-DE")} °C: <b class="s-${z}">${ZUSTAND_TEXT[z]}</b></div>`;
+    `<div style="margin-top:4px">Bei ${temperatur.toLocaleString("de-DE")} °C und ${druckText(druck)}: <b class="s-${z}">${ZUSTAND_TEXT[z]}</b></div>` +
+    `<div class="klein">Klicken für das Phasendiagramm</div>`;
   tooltip.style.display = "block";
   positioniereTooltip();
 }
@@ -877,23 +1182,142 @@ function positioniereTooltip() {
   let x = mausX + 14, y = mausY + 14;
   if (x + r.width > window.innerWidth - 8) x = mausX - r.width - 14;
   if (y + r.height > window.innerHeight - 8) y = mausY - r.height - 14;
-  tooltip.style.left = x + "px";
-  tooltip.style.top = y + "px";
+  tooltip.style.left = x + "px"; tooltip.style.top = y + "px";
 }
 buehne.addEventListener("mousemove", e => {
+  if (modus === "raum3d") return;
   mausX = e.clientX; mausY = e.clientY;
   const zelle = e.target.closest(".zelle[data-z]");
   if (!zelle) { aktivesElement = null; tooltip.style.display = "none"; return; }
   const el = elemente[zelle.dataset.z - 1];
-  if (el !== aktivesElement) { aktivesElement = el; zeigeTooltip(el); }
-  else positioniereTooltip();
+  if (el !== aktivesElement) { aktivesElement = el; zeigeTooltip(el); } else positioniereTooltip();
 });
 buehne.addEventListener("mouseleave", () => { aktivesElement = null; tooltip.style.display = "none"; });
+buehne.addEventListener("click", e => {
+  const zelle = e.target.closest(".zelle[data-z]");
+  if (zelle) oeffnePhasendiagramm(elemente[zelle.dataset.z - 1]);
+});
+
+// ---------- Phasendiagramm ----------
+const pdHinter = document.getElementById("pd-hinter"), pdCanvas = document.getElementById("pd-canvas");
+let pdElement = null, pdGeo = null;
+const PD_FARBE = { fest: "#d2d2d2", fluessig: "#c3d7fb", gas: "#f9d0d0", ueberkritisch: "#e3cdf1", unbekannt: "#f4f4f4" };
+
+function oeffnePhasendiagramm(el) {
+  pdElement = el;
+  tooltip.style.display = "none";
+  document.getElementById("pd-titel").textContent = `${el.z} · ${el.name} (${el.sym})`;
+  pdHinter.hidden = false;
+  zeichnePhasendiagramm();
+}
+function schliessePhasendiagramm() { pdHinter.hidden = true; pdElement = null; }
+document.getElementById("pd-zu").addEventListener("click", schliessePhasendiagramm);
+pdHinter.addEventListener("click", e => { if (e.target === pdHinter) schliessePhasendiagramm(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !pdHinter.hidden) schliessePhasendiagramm(); });
+
+function zeichnePhasendiagramm() {
+  if (!pdElement) return;
+  const el = pdElement;
+  const W = 760, H = 440, dpr = window.devicePixelRatio || 1;
+  pdCanvas.width = W * dpr; pdCanvas.height = H * dpr;
+  const c = pdCanvas.getContext("2d");
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, W, H);
+  const l = 78, r = 20, o = 14, u = 44, pb = W - l - r, ph = H - o - u;
+  // Temperaturbereich passend zum Element (linear in Kelvin)
+  let ref = el.krit ? el.krit[0] : el.sdp !== null ? el.sdp : el.kurve.length ? el.kurve[el.kurve.length - 1].T : el.smp !== null ? el.smp : 3000;
+  if (temperatur > ref) ref = temperatur;
+  const kMax = Math.min(T_MAX - T_MIN, Math.max(40, (ref - T_MIN) * 1.3));
+  const xT = T => l + (T - T_MIN) / kMax * pb, Tx = x => T_MIN + (x - l) / pb * kMax;
+  const yP = lp => o + ph - (lp - LP_MIN) / (LP_MAX - LP_MIN) * ph, Py = y => LP_MIN + (o + ph - y) / ph * (LP_MAX - LP_MIN);
+  pdGeo = { l, o, pb, ph, Tx, Py };
+  // Flächen: Zustand für jede Zelle des Rasters
+  const sx = 3, sy = 3, sum = {};
+  for (let x = l; x < l + pb; x += sx) for (let y = o; y < o + ph; y += sy) {
+    const z = zustand(el, Tx(x + sx / 2), Math.pow(10, Py(y + sy / 2)));
+    c.fillStyle = PD_FARBE[z]; c.fillRect(x, y, sx, sy);
+    (sum[z] = sum[z] || { n: 0, x: 0, y: 0 }); sum[z].n++; sum[z].x += x; sum[z].y += y;
+  }
+  // Achsen
+  c.strokeStyle = "#999"; c.lineWidth = 1; c.strokeRect(l, o, pb, ph);
+  c.fillStyle = "#555"; c.font = "11px Segoe UI, Arial, sans-serif";
+  for (let d = LP_MIN; d <= LP_MAX; d++) {
+    const y = yP(d);
+    c.strokeStyle = "rgba(0,0,0,.08)"; c.beginPath(); c.moveTo(l, y); c.lineTo(l + pb, y); c.stroke();
+    c.textAlign = "right"; c.fillText(druckText(Math.pow(10, d)), l - 6, y + 4);
+  }
+  const roh = kMax / 8, mag = Math.pow(10, Math.floor(Math.log10(roh)));
+  const schritt = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= roh);
+  for (let T = Math.ceil(T_MIN / schritt) * schritt; T <= T_MIN + kMax; T += schritt) {
+    const x = xT(T);
+    c.strokeStyle = "rgba(0,0,0,.08)"; c.beginPath(); c.moveTo(x, o); c.lineTo(x, o + ph); c.stroke();
+    c.textAlign = "center"; c.fillStyle = "#555"; c.fillText(T.toLocaleString("de-DE"), x, o + ph + 15);
+  }
+  c.fillStyle = "#333"; c.font = "12px Segoe UI, Arial, sans-serif"; c.textAlign = "center";
+  c.fillText("Temperatur in °C", l + pb / 2, H - 8);
+  c.save(); c.translate(14, o + ph / 2); c.rotate(-Math.PI / 2); c.fillText("Druck (logarithmisch)", 0, 0); c.restore();
+  // Bereichsnamen
+  c.font = "bold 14px Segoe UI, Arial, sans-serif";
+  const NAMEN = { fest: ["fest", "#333"], fluessig: ["flüssig", "#0047d6"], gas: ["gasförmig", "#c00000"], ueberkritisch: ["überkritisch", "#7a2aa0"], unbekannt: ["keine Daten", "#999"] };
+  for (const z in sum) if (sum[z].n > 250) { c.fillStyle = NAMEN[z][1]; c.fillText(NAMEN[z][0], sum[z].x / sum[z].n, sum[z].y / sum[z].n); }
+  // Normaldruck
+  const yN = yP(Math.log10(P_NORM));
+  c.strokeStyle = "#2c6fbb"; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(l, yN); c.lineTo(l + pb, yN); c.stroke(); c.setLineDash([]);
+  c.fillStyle = "#2c6fbb"; c.font = "11px Segoe UI, Arial, sans-serif"; c.textAlign = "left"; c.fillText("Normaldruck", l + 4, yN - 4);
+  // Messpunkte der Dampfdruckkurve
+  for (const q of el.kurve) {
+    const x = xT(q.T), y = yP(q.lp);
+    if (x < l || x > l + pb || y < o || y > o + ph) continue;
+    c.beginPath(); c.arc(x, y, 3.2, 0, Math.PI * 2);
+    c.lineWidth = 1.4; c.strokeStyle = "#222";
+    if (q.est) { c.fillStyle = "#fff"; c.fill(); c.stroke(); } else { c.fillStyle = "#222"; c.fill(); }
+  }
+  const markiere = (T, p, farbe, beschriftung) => {
+    const x = xT(T), y = yP(Math.log10(p));
+    if (x < l || x > l + pb || y < o - 1 || y > o + ph + 1) return;
+    c.beginPath(); c.arc(x, y, 5, 0, Math.PI * 2); c.fillStyle = farbe; c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = farbe; c.font = "bold 11px Segoe UI, Arial, sans-serif"; c.textAlign = x > l + pb - 120 ? "right" : "left";
+    c.fillText(beschriftung, x + (c.textAlign === "left" ? 8 : -8), y - 7);
+  };
+  const tp = tripelpunkt(el);
+  if (tp) markiere(tp.T, tp.p, "#333", "Tripelpunkt");
+  if (el.krit) markiere(el.krit[0], el.krit[1], "#8e2fb8", "kritischer Punkt");
+  // aktueller Zustand
+  const xa = xT(temperatur), ya = yP(Math.log10(druck));
+  c.strokeStyle = "#c0392b"; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(xa, o); c.lineTo(xa, o + ph); c.moveTo(l, ya); c.lineTo(l + pb, ya); c.stroke();
+  c.beginPath(); c.arc(xa, ya, 6, 0, Math.PI * 2); c.fillStyle = "#c0392b"; c.fill(); c.strokeStyle = "#fff"; c.lineWidth = 2; c.stroke();
+
+  // Info-Text
+  const z = zustand(el, temperatur, druck);
+  let info = `Eingestellt: <b>${temperatur.toLocaleString("de-DE")} °C</b> und <b>${druckText(druck)}</b> → <b class="s-${z}">${ZUSTAND_TEXT[z]}</b><br>`;
+  if (tp) info += `Tripelpunkt: ${gradText(tp.T)} bei ${druckText(tp.p)}${tp.gemessen ? " (CRC)" : " (berechnet aus Schmelzpunkt und Dampfdruckkurve)"}<br>`;
+  if (el.krit) info += `Kritischer Punkt: ${gradText(el.krit[0], !!el.krit[2])} bei ${druckText(el.krit[1])} (CRC${el.krit[2] ? ", geschätzt" : ""})<br>`;
+  const quellen = new Set(el.kurve.map(q => q.quelle));
+  info += `<span class="klein">${el.kurve.length ? `Dampfdruckkurve aus ${el.kurve.length} Punkten` +
+    (quellen.has("trouton") ? " (aus dem Siedepunkt geschätzt – keine Dampfdruckmessung vorhanden)" : "") +
+    "; unterhalb des niedrigsten Punkts extrapoliert, Schmelzlinie als senkrecht angenommen." : "Keine Dampfdruckdaten vorhanden."}` +
+    `${el.krit ? "" : " Oberhalb 1 bar ist die Siedekurve ohne bekannten kritischen Punkt nicht bestimmbar (grau)."}</span>`;
+  if (QUELLE_ABWEICHEND[el.z]) info += `<br><span class="klein">${QUELLE_ABWEICHEND[el.z]}</span>`;
+  document.getElementById("pd-info").innerHTML = info;
+}
+function pdKlick(ev) {
+  if (!pdGeo) return;
+  const r = pdCanvas.getBoundingClientRect(), f = 760 / r.width;
+  const x = (ev.clientX - r.left) * f, y = (ev.clientY - r.top) * f;
+  if (x < pdGeo.l || x > pdGeo.l + pdGeo.pb || y < pdGeo.o || y > pdGeo.o + pdGeo.ph) return;
+  setzeDruck(Math.pow(10, pdGeo.Py(y)));
+  setzeTemperatur(pdGeo.Tx(x));
+}
+let pdZiehen = false;
+pdCanvas.addEventListener("pointerdown", ev => { pdZiehen = true; pdCanvas.setPointerCapture(ev.pointerId); pdKlick(ev); });
+pdCanvas.addEventListener("pointermove", ev => { if (pdZiehen) pdKlick(ev); });
+pdCanvas.addEventListener("pointerup", () => { pdZiehen = false; });
 
 // ---------- Start ----------
 try {
   const gespeichert = localStorage.getItem("pse-ansicht");
-  if (["pse", "smp", "sdp", "leiter", "karte"].includes(gespeichert)) {
+  if (["pse", "smp", "sdp", "leiter", "karte", "raum3d"].includes(gespeichert)) {
     modus = gespeichert;
     document.querySelectorAll("[data-modus]").forEach(x => x.setAttribute("aria-pressed", x.dataset.modus === modus ? "true" : "false"));
   }

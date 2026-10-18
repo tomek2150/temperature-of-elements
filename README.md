@@ -1,8 +1,8 @@
 # Periodensystem – Aggregatzustände
 
-Interaktives Periodensystem im Browser: Mit einem Schieberegler stellst du die Temperatur
-zwischen −273 °C und 6000 °C ein und siehst für jedes Element, ob es bei dieser Temperatur
-**fest** (schwarz), **flüssig** (blau) oder **gasförmig** (rot) ist – bei Normaldruck (1013 hPa).
+Interaktives Periodensystem im Browser: Mit zwei Schiebereglern stellst du die **Temperatur**
+(−273 °C bis 6000 °C) und den **Druck** (1 Pa bis 10 MPa) ein und siehst für jedes Element, ob es
+**fest** (schwarz), **flüssig** (blau), **gasförmig** (rot) oder **überkritisch** (violett) ist.
 
 ## Starten
 
@@ -14,25 +14,31 @@ Internetverbindung nötig.
 | Ansicht | Was sie zeigt |
 |---|---|
 | Periodensystem | Klassische Anordnung, Symbolfarbe = Aggregatzustand, Hintergrund = Elementkategorie |
-| Nach Schmelzpunkt / Nach Siedepunkt | Elemente zeilenweise vom niedrigsten zum höchsten Wert – die Farbfront läuft beim Regeln gleichmäßig durch |
-| Temperaturleiter | Ein Balken pro Element (fest / flüssig / gasförmig) entlang der Temperaturachse |
-| Temperaturkarte | Jedes Element am Punkt (Schmelzpunkt, Siedepunkt) – Elemente mit ähnlichen Temperaturbereichen liegen nah beieinander |
+| Nach Schmelzpunkt / Nach Siedepunkt | Elemente zeilenweise vom niedrigsten zum höchsten Wert beim eingestellten Druck |
+| Temperaturleiter | Ein Balken pro Element (fest / flüssig / gasförmig / überkritisch) entlang der Temperaturachse |
+| Temperaturkarte | Jedes Element am Punkt (Ende des festen Zustands, Beginn des gasförmigen) – Elemente mit ähnlichen Temperaturbereichen liegen nah beieinander |
+| 3D mit Druck | Die Temperaturkarte mit dem Druck als dritter Achse; jedes Element wird zu einer Linie. Mit der Maus drehbar |
 
-Beim Umschalten gleiten die Elemente animiert an ihre neue Position. In Leiter und Karte kann
-die Temperatur auch per Klicken oder Ziehen gesetzt werden. Ein Tooltip zeigt Schmelz- und
-Siedepunkt jedes Elements.
+Ein **Klick auf ein Element** öffnet sein Phasendiagramm (Druck gegen Temperatur) mit Tripelpunkt,
+kritischem Punkt und den Messpunkten der Dampfdruckkurve. Ein Klick ins Diagramm setzt Temperatur und Druck.
 
 ## Daten
 
-Schmelz- und Siedepunkte bei Normaldruck aus dem *CRC Handbook of Chemistry and Physics*,
-übernommen von den Wikipedia-Datenseiten
-[Melting points of the elements](https://en.wikipedia.org/wiki/Melting_points_of_the_elements_(data_page))
-und [Boiling points of the elements](https://en.wikipedia.org/wiki/Boiling_points_of_the_elements_(data_page)).
+Alle Werte aus dem *CRC Handbook of Chemistry and Physics*, übernommen von den Wikipedia-Datenseiten
+[Melting points](https://en.wikipedia.org/wiki/Melting_points_of_the_elements_(data_page)),
+[Boiling points](https://en.wikipedia.org/wiki/Boiling_points_of_the_elements_(data_page)),
+[Vapor pressures](https://en.wikipedia.org/wiki/Vapor_pressures_of_the_elements_(data_page)) und
+[Critical points of the elements](https://en.wikipedia.org/wiki/Critical_points_of_the_elements_(data_page)).
 Wo das CRC keinen Wert nennt, ist die Ersatzquelle (Lange's Handbook, WebElements) im Tooltip angegeben.
 
-Besonderheiten:
-- Kohlenstoff und Arsen sublimieren bei Normaldruck (fest → gasförmig).
-- Helium wird bei Normaldruck nicht fest.
-- Für Astat, Protactinium, Berkelium, Californium und Einsteinium ist kein verlässlicher Siedepunkt bekannt.
+## Modell und Grenzen
+
+- Die Siede- bzw. Sublimationskurve wird zwischen den Messpunkten (1 Pa bis 100 kPa, Normalsiedepunkt,
+  kritischer Punkt) nach Clausius-Clapeyron interpoliert; unterhalb des niedrigsten Messpunkts extrapoliert.
+- Der Schmelzpunkt wird als druckunabhängig angenommen (bis 100 bar meist weniger als 1 °C Verschiebung).
+- Oberhalb von 1 bar ist die Siedekurve nur für die 21 Elemente mit gemessenem kritischem Punkt bekannt;
+  sonst ist der Zustand oberhalb des Normalsiedepunkts „unbekannt“.
+- Kohlenstoff und Arsen sublimieren bei Normaldruck und werden erst oberhalb ihres Tripelpunkts flüssig.
+- Promethium und Actinium: keine Dampfdruckmessung, Kurve aus dem Siedepunkt geschätzt (Trouton-Regel).
 - Für Elemente ab Fermium (100) gibt es keine Messwerte; sie werden grau dargestellt.
-- Geschätzte Werte sind mit „≈“ markiert.
+- Geschätzte Werte sind mit „≈“ markiert bzw. in der Temperaturleiter schraffiert.

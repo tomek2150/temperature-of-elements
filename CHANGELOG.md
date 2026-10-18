@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.0.2] – 2026-10-18
+
+Der Druck kommt dazu.
+
+- Zweiter Schieberegler für den Druck (logarithmisch, 1 Pa bis 10 MPa) mit Schnellwahl
+  (Vakuum, Mars, Mount Everest, Normaldruck, 10 bar, 100 bar); alle Ansichten reagieren darauf
+- Neuer Zustand „überkritisch“ oberhalb des kritischen Punkts
+- Phasendiagramm (Druck gegen Temperatur) für jedes Element per Klick, mit Tripelpunkt,
+  kritischem Punkt und Messpunkten; Klick ins Diagramm setzt Temperatur und Druck
+- Neue Ansicht „3D mit Druck“: Temperaturkarte mit Druck als dritter Achse, mit der Maus drehbar
+- Dampfdruckkurven (CRC, 1 Pa bis 100 kPa) für 90 Elemente und kritische Punkte für 21 Elemente
+- Tooltip zeigt Siedetemperatur beim eingestellten Druck, berechneten Tripelpunkt und kritischen Punkt
+
 ## [0.0.1] – 2026-10-18
 
 Erste Version.
